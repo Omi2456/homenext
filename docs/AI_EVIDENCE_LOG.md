@@ -90,7 +90,7 @@ Node emitted an experimental type-stripping warning and a module-type warning du
 
 ## 6. Path B limitation to disclose
 
-Path B uses deterministic candidate/category routing and can return a no-action outcome. The current implementation is a guided, one-category-at-a-time flow. It should not be described as a fully evaluated multi-candidate ranking system that returns zero to three independently validated needs. The customer-selected category must not be mistaken for evidence that the household has a fault. Some chip mappings currently assign duration/severity defaults; these need review because a selected concern chip alone does not establish how long or how severe a problem is.
+Path B uses deterministic candidate/category routing and can return a no-action outcome. The current implementation exposes 12 household category choices and is a guided, one-category-at-a-time flow. It should not be described as a fully evaluated multi-candidate ranking system that returns zero to three independently validated needs. The customer-selected category must not be mistaken for evidence that the household has a fault. Some chip mappings currently assign duration/severity defaults; these need review because a selected concern chip alone does not establish how long or how severe a problem is.
 
 ## 7. Provider and privacy behaviour
 
@@ -125,7 +125,7 @@ You may say:
 
 - “HomeNext uses a constrained AI workflow: Groq extracts structured facts and generates grounded explanations, while deterministic TypeScript rules select urgency and the next action.”
 - “Safety checks run before and after extraction; emergency and ambiguous cases take precedence over ordinary recommendations.”
-- “The included offline suites passed 39/39 safety cases and 31/31 deterministic decision cases on the tested set.”
+- “The earlier offline run passed 39/39 safety cases and 31/31 deterministic decision cases. The expanded 34-case decision suite and 6-case Path B suite still require a fresh run.”
 - “The model is not allowed to select the final action or invent Path B candidates.”
 - “The prototype supports a no-action outcome and does not push a service booking when no current need is reported.”
 
@@ -139,7 +139,7 @@ Do not say:
 
 ## 10. Next actions in order
 
-1. Re-run the expanded decision suite and Path B suite; confirm unknown duration/severity stays unknown unless the customer states it.
+1. Run the current expanded decision suite (34 cases) and Path B suite (6 cases); confirm unknown duration/severity stays unknown unless the customer states it.
 2. Add deterministic Path B evaluation cases, including at least two no-action cases and candidate/category locking.
 3. Add or verify an aggregate local event view/export without storing personal text.
 4. Deploy a preview from `fix/path-b-no-action-and-safety`, configure `GROQ_API_KEY` privately in Vercel, and run the manual smoke tests.
