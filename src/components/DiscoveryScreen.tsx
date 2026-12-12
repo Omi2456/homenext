@@ -88,6 +88,7 @@ export function DiscoveryScreen({
   const [customAnswer, setCustomAnswer] = useState("");
   const [result, setResult] = useState<ExtractSuccessResponse | null>(null);
   const [savedToMyHome, setSavedToMyHome] = useState(false);
+  const [saveToMyHomeError, setSaveToMyHomeError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [canRetry, setCanRetry] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -176,6 +177,7 @@ export function DiscoveryScreen({
       setClarificationHistory(nextHistory);
       setResult(body);
       setSavedToMyHome(false);
+      setSaveToMyHomeError(false);
       setCustomAnswer("");
       setFollowUpQuestion("");
       setFollowUpResult(null);
@@ -643,12 +645,14 @@ export function DiscoveryScreen({
                       nextStep: ACTION_LABELS[result.decision!.primaryAction],
                     });
                     setSavedToMyHome(saved);
+                    setSaveToMyHomeError(!saved);
                   }}
                   disabled={savedToMyHome}
                   className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-2 text-xs font-semibold text-[#2F5BEA] disabled:opacity-60"
                 >
                   {savedToMyHome ? "Saved to My Home" : "Save to My Home"}
                 </button>
+                {saveToMyHomeError && <p role="alert" className="w-full text-xs text-red-700">Browser storage is unavailable. You can still use this recommendation, but it could not be saved.</p>}
               </div>
             )}
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#14171F]">
