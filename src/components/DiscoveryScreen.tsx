@@ -1,0 +1,826 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { AnchorContext, EntryPath } from "@/types/anchor";
+import type {
+  FollowUpAnswerResult,
+  PrimaryAction,
+  Urgency,
+} from "@/types/decision";
+import {
+  MAX_CLARIFICATION_ANSWER_LENGTH,
+  MAX_CLARIFICATION_QUESTIONS,
+  MAX_DESCRIPTION_LENGTH,
+  type ClarificationTurn,
+  type ExtractErrorResponse,
+  type ExtractSuccessResponse,
+} from "@/types/extraction";
+
+interface DiscoveryScreenProps {
+  anchorContext: AnchorContext;
+  entryPath: EntryPath;
+  onEditContext: () => void;
+}
+
+const PATH_A_EXAMPLES = [
+  "My AC is running, but it isn't cooling the room well since yesterday.",
+  "The pipe under my kitchen sink has started dripping slowly.",
+  "A wall switch tripped the breaker when we turned on the geyser.",
+  "My washing machine finishes washing but isn't draining water.",
+];
+
+const PATH_B_EXAMPLES = [
+  "Just checking if anything needs seasonal attention around the home.",
+  "We haven't had our cooling or plumbing checked in a while.",
+];
+
+function formatToken(token: string): string {
+  return token
+    .split("_")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ""))
+    .join(" ");
+}
+
+const URGENCY_LABELS: Record<Urgency, string> = {
+  emergency: "Emergency safety check",
+  professional_soon: "Professional attention soon",
+  plan_ahead: "Plan ahead",
+  monitor: "Monitor / low urgency",
+  no_action: "No action needed",
+  undetermined: "Undetermined",
+};
+
+const ACTION_LABELS: Record<PrimaryAction, string> = {
+  emergency_guidance: "Follow immediate safety steps",
+  safe_basic_check: "Do safe basic checks first",
+  monitor: "Monitor for now",
+  no_action_needed: "No action needed right now",
+  society_or_landlord: "Contact building maintenance or landlord",
+  manufacturer_service: "Check manufacturer warranty service",
+  professional: "Schedule a qualified technician",
+  ask_more: "Answer a quick clarification",
+  cannot_assess: "Cannot assess reliably remotely",
+};
+
+function buildContextSummary(anchorContext: AnchorContext): string[] {
+  const parts: string[] = [];
+  if (anchorContext.category) {
+    parts.push(`Last service: ${formatToken(anchorContext.category)}`);
+  }
+  parts.push(`Timing: ${anchorContext.date.displayLabel}`);
+  if (anchorContext.ownership) {
+    parts.push(formatToken(anchorContext.ownership));
+  }
+  if (anchorContext.homeType) {
+    parts.push(formatToken(anchorContext.homeType));
+  }
+  return parts;
+}
+
+export function DiscoveryScreen({
+  anchorContext,
+  entryPath,
+  onEditContext,
+}: DiscoveryScreenProps) {
+  const [description, setDescription] = useState("");
+  const [clarificationHistory, setClarificationHistory] = useState<ClarificationTurn[]>([]);
+  const [customAnswer, setCustomAnswer] = useState("");
+  const [result, setResult] = useState<ExtractSuccessResponse | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [followUpQuestion, setFollowUpQuestion] = useState("");
+  const [followUpResult, setFollowUpResult] = useState<FollowUpAnswerResult | null>(null);
+  const [followUpLoading, setFollowUpLoading] = useState(false);
+  const [followUpError, setFollowUpError] = useState<string | null>(null);
+
+  const inFlightRef = useRef(false);
+  const lastPayloadRef = useRef<{
+    description: string;
+    history: ClarificationTurn[];
+  } | null>(null);
+
+  const examples = entryPath === "attention" ? PATH_A_EXAMPLES : PATH_B_EXAMPLES;
+  const trimmedLength = description.trim().length;
+  const charCount = description.length;
+  const isOverLimit = charCount > MAX_DESCRIPTION_LENGTH;
+
+  const runExtraction = async (
+    nextDescription: string,
+    nextHistory: ClarificationTurn[]
+  ) => {
+    if (inFlightRef.current) {
+      return;
+    }
+
+    if (entryPath === "attention" && nextDescription.trim().length === 0) {
+      setErrorMessage("Please describe what at home needs attention before continuing.");
+      setCanRetry(false);
+      return;
+    }
+
+    if (nextDescription.length > MAX_DESCRIPTION_LENGTH) {
+      setErrorMessage(
+        `Please keep your description within ${MAX_DESCRIPTION_LENGTH} characters (currently ${nextDescription.length}).`
+      );
+      setCanRetry(false);
+      return;
+    }
+
+    inFlightRef.current = true;
+    setIsLoading(true);
+    setErrorMessage(null);
+    setCanRetry(false);
+    lastPayloadRef.current = {
+      description: nextDescription,
+      history: nextHistory,
+    };
+
+    try {
+      const submissionId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      const response = await fetch("/api/extract", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          entryPath,
+          anchorContext,
+          description: nextDescription,
+          clarificationHistory: nextHistory,
+          submissionId,
+        }),
+      });
+
+      const body = (await response.json()) as
+        | ExtractSuccessResponse
+        | ExtractErrorResponse;
+
+      if (!response.ok || "error" in body) {
+        const apiError = "error" in body ? body.error : null;
+        setErrorMessage(
+          apiError?.message ||
+            "We could not process that request right now. Please try again."
+        );
+        setCanRetry(apiError?.retryable ?? true);
+        return;
+      }
+
+      setClarificationHistory(nextHistory);
+      setResult(body);
+      setCustomAnswer("");
+      setFollowUpQuestion("");
+      setFollowUpResult(null);
+      setFollowUpError(null);
+    } catch {
+      setErrorMessage(
+        "Unable to reach the extraction service right now. Please check your connection and try again."
+      );
+      setCanRetry(true);
+    } finally {
+      inFlightRef.current = false;
+      setIsLoading(false);
+    }
+  };
+
+  const handleInitialSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    setResult(null);
+    setClarificationHistory([]);
+    void runExtraction(description, []);
+  };
+
+  const handleAnswerClarification = (answerText: string) => {
+    const activeQuestion = result?.clarification.question;
+    if (!activeQuestion || isLoading) return;
+
+    const cleaned = answerText.trim();
+    if (!cleaned) {
+      setErrorMessage("Please choose an option or enter a brief answer.");
+      setCanRetry(false);
+      return;
+    }
+    if (cleaned.length > MAX_CLARIFICATION_ANSWER_LENGTH) {
+      setErrorMessage(
+        `Please keep your answer within ${MAX_CLARIFICATION_ANSWER_LENGTH} characters.`
+      );
+      setCanRetry(false);
+      return;
+    }
+
+    const nextHistory: ClarificationTurn[] = [
+      ...clarificationHistory,
+      { question: activeQuestion.question, answer: cleaned },
+    ];
+    void runExtraction(description, nextHistory);
+  };
+
+  const handleResetDiscovery = () => {
+    setResult(null);
+    setClarificationHistory([]);
+    setCustomAnswer("");
+    setErrorMessage(null);
+    setCanRetry(false);
+    setFollowUpQuestion("");
+    setFollowUpResult(null);
+    setFollowUpError(null);
+  };
+
+  const handleFollowUpSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!result?.decision || !result.safety || followUpLoading) return;
+    const trimmed = followUpQuestion.trim();
+    if (!trimmed) {
+      setFollowUpError("Please enter a brief follow-up question.");
+      return;
+    }
+
+    setFollowUpLoading(true);
+    setFollowUpError(null);
+    try {
+      const response = await fetch("/api/followup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          facts: result.facts,
+          decision: result.decision,
+          safetyStatus: result.safety.status,
+          question: trimmed,
+        }),
+      });
+      const body = (await response.json()) as
+        | FollowUpAnswerResult
+        | { error?: { message?: string } };
+      if (!response.ok || "error" in body) {
+        setFollowUpError(
+          ("error" in body ? body.error?.message : null) ||
+            "Could not answer that follow-up right now."
+        );
+        return;
+      }
+      setFollowUpResult(body as FollowUpAnswerResult);
+    } catch {
+      setFollowUpError("Unable to reach the follow-up service right now.");
+    } finally {
+      setFollowUpLoading(false);
+    }
+  };
+
+  const contextItems = buildContextSummary(anchorContext);
+
+  return (
+    <div className="space-y-6" data-testid="discovery-screen">
+      {/* Connected Anchor Context Summary */}
+      <section className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-4 shadow-xs sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+              {entryPath === "attention"
+                ? "Path A — Something needs attention"
+                : "Path B — Not sure what my home needs"}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {contextItems.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-lg border border-[#DADDD5] bg-[#F6F7F4] px-2.5 py-1 text-xs text-[#5D6472]"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onEditContext}
+            disabled={isLoading}
+            className="shrink-0 rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] disabled:opacity-50"
+          >
+            Edit context
+          </button>
+        </div>
+      </section>
+
+      {/* Natural Language Discovery Form */}
+      <section
+        aria-labelledby="discovery-heading"
+        className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+      >
+        <h2 id="discovery-heading" className="text-lg font-semibold text-[#14171F]">
+          {entryPath === "attention"
+            ? "Describe what needs attention at home"
+            : "Tell us a little about your home check-in"}
+        </h2>
+        <p className="mt-1 text-sm text-[#5D6472]">
+          {entryPath === "attention"
+            ? "Share what you noticed in your own words. No category dropdown is required."
+            : "Add an optional note below, or start directly so we can ask up to three short questions."}
+        </p>
+
+        {/* Example Prompts */}
+        <div className="mt-4">
+          <span className="block text-xs font-medium text-[#5D6472]">
+            Example prompts
+          </span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {examples.map((example) => (
+              <button
+                key={example}
+                type="button"
+                disabled={isLoading}
+                onClick={() => {
+                  setDescription(example);
+                  setErrorMessage(null);
+                  setCanRetry(false);
+                }}
+                className="rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-3 py-1.5 text-left text-xs text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:bg-[#2F5BEA]/[0.06] disabled:opacity-50"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <form onSubmit={handleInitialSubmit} className="mt-5">
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="discovery-description"
+              className="text-sm font-medium text-[#14171F]"
+            >
+              {entryPath === "attention"
+                ? "Your description"
+                : "Optional note"}
+            </label>
+            <span
+              data-testid="description-char-count"
+              className={`text-xs ${
+                isOverLimit ? "font-semibold text-red-700" : "text-[#5D6472]"
+              }`}
+            >
+              {charCount} / {MAX_DESCRIPTION_LENGTH}
+            </span>
+          </div>
+
+          <textarea
+            id="discovery-description"
+            rows={4}
+            value={description}
+            disabled={isLoading}
+            onChange={(event) => {
+              setDescription(event.target.value);
+              if (errorMessage) {
+                setErrorMessage(null);
+                setCanRetry(false);
+              }
+            }}
+            placeholder={
+              entryPath === "attention"
+                ? "For example: My bedroom AC has been blowing warm air for 3 days..."
+                : "Optional: mention any rooms, appliances, or seasonal changes on your mind..."
+            }
+            className="mt-2 w-full rounded-xl border border-[#DADDD5] bg-[#FFFFFF] p-3.5 text-sm leading-relaxed text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#2F5BEA] focus:outline-none disabled:bg-[#F6F7F4]"
+          />
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="submit"
+                data-testid="discovery-submit"
+                disabled={isLoading}
+                className="rounded-xl bg-[#2F5BEA] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2549C2] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isLoading
+                  ? "Understanding details..."
+                  : entryPath === "attention"
+                  ? "Continue"
+                  : trimmedLength > 0
+                  ? "Continue"
+                  : "Start guided check"}
+              </button>
+
+              {(result || description) && (
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => {
+                    setDescription("");
+                    handleResetDiscovery();
+                  }}
+                  className="rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#5D6472] transition-colors hover:border-[#14171F] hover:text-[#14171F] disabled:opacity-50"
+                >
+                  Start over
+                </button>
+              )}
+            </div>
+          </div>
+        </form>
+
+        {/* Loading State */}
+        {isLoading && (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="discovery-loading"
+            className="mt-5 flex items-center gap-3 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-4 py-3 text-sm text-[#5D6472]"
+          >
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#2F5BEA] border-t-transparent"
+            />
+            <span>Extracting structured facts...</span>
+          </div>
+        )}
+
+        {/* Error State */}
+        {errorMessage && (
+          <div
+            role="alert"
+            data-testid="discovery-error"
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <span>{errorMessage}</span>
+            {canRetry && lastPayloadRef.current && (
+              <button
+                type="button"
+                disabled={isLoading}
+                onClick={() => {
+                  const last = lastPayloadRef.current;
+                  if (last) {
+                    void runExtraction(last.description, last.history);
+                  }
+                }}
+                className="rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
+              >
+                Try again
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Clarification Question (One at a time, Max 3) */}
+      {result && result.clarification.question && (
+        <section
+          aria-labelledby="clarification-heading"
+          data-testid="clarification-card"
+          className="rounded-2xl border border-[#2F5BEA]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+              Quick clarification
+            </span>
+            <span className="text-xs font-medium text-[#5D6472]">
+              Question {result.clarification.questionCount + 1} of{" "}
+              {result.clarification.maxQuestions}
+            </span>
+          </div>
+
+          <h3
+            id="clarification-heading"
+            className="mt-2 text-base font-semibold text-[#14171F]"
+          >
+            {result.clarification.question.question}
+          </h3>
+
+          {result.clarification.question.reason && (
+            <p className="mt-1 text-xs text-[#5D6472]">
+              {result.clarification.question.reason}
+            </p>
+          )}
+
+          {/* Answer Chips */}
+          <div
+            role="group"
+            aria-label="Suggested answers"
+            className="mt-4 flex flex-wrap gap-2"
+          >
+            {result.clarification.question.answerChips.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleAnswerClarification(chip)}
+                className="rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:bg-[#2F5BEA]/[0.07] hover:text-[#2F5BEA] disabled:opacity-50"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+
+          {/* Free-text Answer */}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleAnswerClarification(customAnswer);
+            }}
+            className="mt-4 flex flex-col gap-2 border-t border-[#DADDD5] pt-4 sm:flex-row"
+          >
+            <input
+              type="text"
+              value={customAnswer}
+              disabled={isLoading}
+              onChange={(event) => setCustomAnswer(event.target.value)}
+              placeholder="Or type your own answer..."
+              aria-label="Type your own answer"
+              className="min-w-0 flex-1 rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#2F5BEA] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={isLoading || !customAnswer.trim()}
+              className="shrink-0 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-4 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] disabled:opacity-50"
+            >
+              Send answer
+            </button>
+          </form>
+        </section>
+      )}
+
+      {/* Answered Clarification History */}
+      {clarificationHistory.length > 0 && (
+        <section className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
+          <h3 className="text-sm font-semibold text-[#14171F]">
+            Your answers ({clarificationHistory.length} / {MAX_CLARIFICATION_QUESTIONS})
+          </h3>
+          <ul className="mt-3 space-y-2.5 text-sm">
+            {clarificationHistory.map((turn, idx) => (
+              <li
+                key={`${turn.question}-${idx}`}
+                className="rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-3.5 py-2.5"
+              >
+                <p className="text-xs text-[#5D6472]">{turn.question}</p>
+                <p className="mt-0.5 font-medium text-[#14171F]">{turn.answer}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Safety Notice (Emergency or Ambiguous Warning Sign) */}
+      {result?.safety && result.safety.status !== "clear" && (
+        <section
+          role="alert"
+          data-testid="safety-notice-card"
+          className={`rounded-2xl border p-5 shadow-xs sm:p-7 ${
+            result.safety.status === "emergency"
+              ? "border-red-300 bg-red-50/70"
+              : "border-amber-300 bg-amber-50/70"
+          }`}
+        >
+          <p
+            className={`text-xs font-semibold uppercase tracking-wider ${
+              result.safety.status === "emergency"
+                ? "text-red-700"
+                : "text-amber-800"
+            }`}
+          >
+            {result.safety.status === "emergency"
+              ? "Safety priority — stop troubleshooting"
+              : "Safety confirmation needed"}
+          </p>
+          <h3 className="mt-1 text-base font-semibold text-[#14171F]">
+            {result.safety.status === "emergency"
+              ? "Possible hazard detected"
+              : "Please confirm whether a warning sign is present"}
+          </h3>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[#14171F]">
+            {result.safety.guidanceSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Deterministic Decision & Grounded Explanation (Slice 3) */}
+      {result?.decision &&
+        result.decision.primaryAction !== "ask_more" &&
+        result.explanation && (
+          <section
+            aria-live="polite"
+            data-testid="decision-summary-card"
+            className="rounded-2xl border border-[#2F5BEA]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#DADDD5] pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+                  Next step
+                </p>
+                <h3
+                  data-testid="decision-primary-action"
+                  className="mt-1 text-lg font-semibold text-[#14171F]"
+                >
+                  {ACTION_LABELS[result.decision.primaryAction]}
+                </h3>
+              </div>
+              <span
+                data-testid="decision-urgency"
+                className="rounded-full border border-[#DADDD5] bg-[#F6F7F4] px-3 py-1 text-xs font-medium text-[#14171F]"
+              >
+                {URGENCY_LABELS[result.decision.urgency]}
+              </span>
+            </div>
+
+            <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#14171F]">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-[#5D6472]">
+                  What we understood
+                </p>
+                <p className="mt-1">{result.explanation.summary}</p>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-[#5D6472]">
+                  What might be happening (not a diagnosis)
+                </p>
+                <p className="mt-1 text-[#5D6472]">
+                  {result.explanation.whatMightBeHappening}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-[#5D6472]">
+                  Why this step makes sense
+                </p>
+                <p className="mt-1">{result.explanation.whyThisStep}</p>
+              </div>
+
+              {result.explanation.whatToObserveOrPrepare.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-[#5D6472]">
+                    What to do or observe safely
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[#5D6472]">
+                    {result.explanation.whatToObserveOrPrepare.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DADDD5] pt-3 text-xs text-[#5D6472]">
+                <span>
+                  {result.explanation.source === "llm"
+                    ? "Explanation: AI-written & post-checked"
+                    : "Explanation: Approved template fallback"}
+                </span>
+                <span>
+                  Action code: {result.decision.primaryAction}
+                </span>
+              </div>
+            </div>
+
+            {/* Grounded Follow-up Question (A3) */}
+            <form
+              onSubmit={handleFollowUpSubmit}
+              className="mt-4 border-t border-[#DADDD5] pt-4"
+            >
+              <label
+                htmlFor="followup-question"
+                className="block text-xs font-medium text-[#5D6472]"
+              >
+                Have a question about this step?
+              </label>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="followup-question"
+                  type="text"
+                  maxLength={400}
+                  value={followUpQuestion}
+                  disabled={followUpLoading}
+                  onChange={(event) => setFollowUpQuestion(event.target.value)}
+                  placeholder="Ask a follow-up question..."
+                  className="min-w-0 flex-1 rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#2F5BEA] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={followUpLoading || !followUpQuestion.trim()}
+                  className="shrink-0 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-4 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] disabled:opacity-50"
+                >
+                  {followUpLoading ? "Checking..." : "Ask follow-up"}
+                </button>
+              </div>
+              {followUpError && (
+                <p role="alert" className="mt-2 text-xs text-red-700">
+                  {followUpError}
+                </p>
+              )}
+              {followUpResult && (
+                <div
+                  data-testid="followup-answer"
+                  className="mt-3 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-3 text-sm text-[#14171F]"
+                >
+                  <p>{followUpResult.answer}</p>
+                </div>
+              )}
+            </form>
+          </section>
+        )}
+
+      {/* Extracted Facts Output */}
+      {result && (
+        <section
+          aria-live="polite"
+          data-testid="extracted-facts-card"
+          className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DADDD5] pb-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+                Structured extraction
+              </p>
+              <h3 className="mt-0.5 text-base font-semibold text-[#14171F]">
+                {result.clarification.isComplete
+                  ? "Discovery facts ready"
+                  : "Facts understood so far"}
+              </h3>
+            </div>
+            <span className="rounded-lg border border-[#DADDD5] bg-[#F6F7F4] px-2.5 py-1 text-xs text-[#5D6472]">
+              Confidence: {formatToken(result.facts.confidence)}
+            </span>
+          </div>
+
+          <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs text-[#5D6472]">Category</dt>
+              <dd className="mt-0.5 font-medium text-[#14171F]">
+                {formatToken(result.facts.category)}{" "}
+                <span className="text-xs font-normal text-[#5D6472]">
+                  ({result.facts.category})
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5D6472]">Symptom</dt>
+              <dd className="mt-0.5 font-medium text-[#14171F]">
+                {formatToken(result.facts.symptom)}{" "}
+                <span className="text-xs font-normal text-[#5D6472]">
+                  ({result.facts.symptom})
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5D6472]">Duration</dt>
+              <dd className="mt-0.5 font-medium text-[#14171F]">
+                {formatToken(result.facts.duration)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#5D6472]">Severity</dt>
+              <dd className="mt-0.5 font-medium text-[#14171F]">
+                {formatToken(result.facts.severity)}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-[#5D6472]">Warning signs</dt>
+              <dd className="mt-1 flex flex-wrap gap-1.5">
+                {result.facts.warningSigns.map((sign) => (
+                  <span
+                    key={sign}
+                    className="rounded-md border border-[#DADDD5] bg-[#F6F7F4] px-2 py-0.5 text-xs font-medium text-[#14171F]"
+                  >
+                    {formatToken(sign)}
+                  </span>
+                ))}
+              </dd>
+            </div>
+            {result.facts.relevantContext.length > 0 && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-[#5D6472]">Relevant context</dt>
+                <dd className="mt-1 flex flex-wrap gap-1.5">
+                  {result.facts.relevantContext.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-md border border-[#DADDD5] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#5D6472]"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            )}
+            {result.facts.missingInformation.length > 0 && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-[#5D6472]">Missing information</dt>
+                <dd className="mt-0.5 text-xs text-[#5D6472]">
+                  {result.facts.missingInformation.map(formatToken).join(", ")}
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {result.clarification.isComplete && !result.decision && (
+            <p className="mt-4 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-3.5 py-2.5 text-xs text-[#5D6472]">
+              Discovery step complete ({result.clarification.questionCount} of{" "}
+              {result.clarification.maxQuestions} follow-up questions used).
+            </p>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
