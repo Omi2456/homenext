@@ -113,9 +113,9 @@ function hasExplicitNoHouseholdNeeds(input: ExtractRequestInput): boolean {
   const answer = lastTurn.answer.trim().toLowerCase().replace(/[.!?]+$/g, "");
 
   const isBroadHouseholdQuestion =
-    /other household systems|anything else|anything at home|household needs|home needs|any concerns/.test(question);
+    /other household systems|anything else|anything at home|anything in your home|household needs|home needs|any concerns/.test(question);
   const isExplicitNegative =
-    /^(?:no[, ]*)?(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues|no concerns|it's fine|its fine|all clear)$/.test(answer) ||
+    /^(?:no[, ]*)?(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues(?: right now)?|no concerns(?: right now)?|it's fine|its fine|all clear)$/.test(answer) ||
     /^no[, ]+(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues|no concerns|it's fine|its fine)$/.test(answer);
 
   return isBroadHouseholdQuestion && isExplicitNegative;
@@ -175,6 +175,64 @@ export async function runAssessmentPipeline(
       explanation,
       meta: {
         model: "safety_bypass",
+        attemptCount: 0,
+      },
+    };
+  }
+
+  // Path B starts with a deterministic, category-neutral check-in.
+  // The previous booking category must not be treated as evidence of a current need.
+  if (
+    input.entryPath === "not_sure" &&
+    input.description.trim().length === 0 &&
+    clarificationCount === 0
+  ) {
+    const facts: ExtractedFacts = {
+      category: "unknown",
+      symptom: "unknown",
+      duration: "unknown",
+      severity: "unknown",
+      warningSigns: ["none_reported"],
+      relevantContext: [],
+      missingInformation: ["current_household_need"],
+      confidence: "low",
+    };
+    const safety = evaluateSafety({
+      description: input.description,
+      clarificationHistory: input.clarificationHistory,
+      facts,
+    });
+    const decision = evaluateDecision({
+      facts,
+      safety,
+      anchorContext: input.anchorContext,
+      clarificationCount,
+      maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+    });
+
+    return {
+      facts,
+      clarification: {
+        question: {
+          id: "path_b_general_checkin",
+          question: "Is there anything in your home that you have noticed or would like to check?",
+          answerChips: [
+            "Something is not working properly",
+            "Routine upkeep or cleaning",
+            "No concerns right now",
+            "I'm not sure",
+          ],
+          reason: "Start with your current household needs, not your previous booking.",
+        },
+        questionCount: 0,
+        maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+        isComplete: false,
+      },
+      safety,
+      decision,
+      explanation: null,
+      meta: {
+        model: "deterministic_path_b_checkin",
         attemptCount: 0,
       },
     };
