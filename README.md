@@ -50,7 +50,7 @@ npm run eval
 npm run build
 ```
 
-The current evaluation command runs two offline suites: (1) 39 raw-text and extracted-fact safety regression cases, written to `eval/reports/latest.json`; and (2) 31 deterministic decision-engine scenarios across deep-guidance, basic-discovery and unsupported categories, written to `eval/reports/decision-latest.json`. The decision suite also checks repeatability for identical canonical facts. These suites do **not** measure live Groq extraction accuracy, full end-to-end clarification quality, or live LLM explanation quality; those require separate integration and manual validation. Path B candidate routing is deterministic: fixed customer-selected category choices and concern mappings are used, and the model cannot switch the selected category. The Path B no-action outcomes are deterministic.
+The current evaluation command runs three offline suites: (1) 39 raw-text and extracted-fact safety regression cases, written to `eval/reports/latest.json`; (2) 31 deterministic decision-engine scenarios across deep-guidance, basic-discovery and unsupported categories, written to `eval/reports/decision-latest.json`; and (3) deterministic Path B routing checks, including the initial check-in, no-concern outcome, cleaning no-action outcome, category choices and category-specific concern prompt. These offline suites do **not** measure live Groq extraction accuracy, full end-to-end clarification quality, or live LLM explanation quality. The Path B suite exercises deterministic pipeline branches that do not require a live model request. Path B is currently a one-category-at-a-time guided flow; it is not a validated multi-candidate ranking system that returns up to three independent needs. The model cannot add or reorder deterministic candidates or switch the customer-selected category.
 
 ## Rate limits and fallbacks
 
@@ -65,6 +65,7 @@ Configure `GROQ_API_KEY` in the deployment environment (server-side only), deplo
 - Groq extraction and explanation with the deployed environment variable.
 - Template fallback when the provider is unavailable or rate-limited.
 - My Home save, status update, revisit date, delete and clear-all behaviour.
+- Anonymous local event summary and copy/export behaviour.
 - Private/incognito session and local-storage empty state.
 
 ## Project status
