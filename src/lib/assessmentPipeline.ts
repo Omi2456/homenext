@@ -45,7 +45,7 @@ function buildPathBCategoryQuestion(): ClarificationQuestion {
   return {
     id: "path_b_choose_area",
     question: "Which part of your home would you like to check?",
-    answerChips: ["AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning"],
+    answerChips: ["AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning", "Painting", "Waterproofing", "Pest control", "Chimney", "Carpentry", "Water purifier"],
     reason: "Choose only an area you actually want to check; your previous booking does not imply a current need.",
   };
 }
@@ -71,8 +71,8 @@ function buildPathBConcernQuestion(category: PathBCandidate): ClarificationQuest
 function factsFromPathBConcern(category: PathBCandidate, answer: string): ExtractedFacts | null {
   const value = answer.trim().toLowerCase();
   const base = {
-    duration: "few_days" as const,
-    severity: "moderate" as const,
+    duration: "unknown" as const,
+    severity: "unknown" as const,
     warningSigns: ["none_reported"] as ExtractedFacts["warningSigns"],
     relevantContext: ["Path B concern selected explicitly by the customer."],
     missingInformation: [],
@@ -84,19 +84,19 @@ function factsFromPathBConcern(category: PathBCandidate, answer: string): Extrac
   if (category === "ac") {
     if (/mild cooling.*today/.test(value)) return make("weak_cooling", "started_today", "mild");
     if (/weak.*several days|cooling.*few days/.test(value)) return make("weak_cooling", "few_days", "moderate");
-    if (/^no cooling$/.test(value)) return make("no_cooling", "few_days", "severe");
+    if (/^no cooling$/.test(value)) return make("no_cooling", "unknown", "unknown");
     if (/water leak/.test(value)) return make("water_leak");
     if (/routine service/.test(value)) return make("unknown", "unknown", "unknown");
   }
   if (category === "plumbing") {
     if (/leak|dripping/.test(value)) return make("active_leak");
     if (/drain/.test(value)) return make("blocked_drain");
-    if (/low water pressure/.test(value)) return make("low_water_pressure", "few_days", "mild");
+    if (/low water pressure/.test(value)) return make("low_water_pressure", "unknown", "unknown");
     if (/no water/.test(value)) return make("no_water", "unknown", "unknown");
   }
   if (category === "electrical") {
     if (/breaker/.test(value)) return make("tripping_breaker");
-    if (/flickering/.test(value)) return make("flickering_lights", "started_today", "mild");
+    if (/flickering/.test(value)) return make("flickering_lights", "unknown", "unknown");
     if (/socket|switch/.test(value)) return make("socket_or_switch_not_working");
     if (/wiring/.test(value)) return make("wiring_concern");
   }
@@ -114,10 +114,10 @@ function factsFromPathBConcern(category: PathBCandidate, answer: string): Extrac
   }
   if (category === "cleaning") {
     if (/no cleaning needed/.test(value)) return null;
-    if (/bathroom/.test(value)) return make("bathroom_deep_clean", "unknown", "moderate");
-    if (/kitchen/.test(value)) return make("kitchen_grease_buildup", "unknown", "moderate");
-    if (/stain|scale/.test(value)) return make("stain_or_scale_removal", "unknown", "moderate");
-    if (/general upkeep/.test(value)) return make("general_upkeep", "unknown", "moderate");
+    if (/bathroom/.test(value)) return make("bathroom_deep_clean", "unknown", "unknown");
+    if (/kitchen/.test(value)) return make("kitchen_grease_buildup", "unknown", "unknown");
+    if (/stain|scale/.test(value)) return make("stain_or_scale_removal", "unknown", "unknown");
+    if (/general upkeep/.test(value)) return make("general_upkeep", "unknown", "unknown");
   }
   if (category === "painting" && /peeling|paint/.test(value)) return make("surface_damage_or_peeling");
   if (category === "waterproofing" && /damp|seepage/.test(value)) return make("dampness_or_seepage");
