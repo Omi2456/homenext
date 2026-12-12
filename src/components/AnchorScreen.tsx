@@ -281,7 +281,7 @@ export function AnchorScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EEF0EC] text-[#14171F]">
+    <div className="min-h-screen bg-[#F5F7F5] text-[#14171F]">
       <div className="mx-auto flex w-full max-w-3xl flex-col px-4 py-6 sm:px-6 sm:py-10">
         {/* Header */}
         <header className="flex flex-wrap items-start justify-between gap-4 pb-6">
@@ -289,7 +289,7 @@ export function AnchorScreen() {
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2F5BEA] text-sm font-semibold text-white"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F7B5A] text-sm font-semibold text-white"
               >
                 H
               </span>
@@ -306,14 +306,14 @@ export function AnchorScreen() {
           <button
             type="button"
             onClick={() => setMyHomeOpen(true)}
-            className="shrink-0 rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+            className="shrink-0 rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A]"
           >
             My Home
           </button>
           <button
             type="button"
             onClick={() => setAboutOpen(true)}
-            className="shrink-0 rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+            className="shrink-0 rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A]"
           >
             About &amp; Privacy
           </button>
@@ -332,9 +332,9 @@ export function AnchorScreen() {
             <>
               <section
             aria-labelledby="anchor-heading"
-            className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+            className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
           >
-            <div className="border-b border-[#DADDD5] pb-4">
+            <div className="border-b border-[#DCE5DF] pb-4">
               <h2
                 id="anchor-heading"
                 className="text-lg font-semibold text-[#14171F]"
@@ -343,7 +343,7 @@ export function AnchorScreen() {
               </h2>
               <p
                 data-testid="booking-disclaimer"
-                className="mt-2 rounded-xl border border-[#DADDD5] bg-[#EEF0EC]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[#5D6472]"
+                className="mt-2 rounded-xl border border-[#DCE5DF] bg-[#F5F7F5]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[#5D6472]"
               >
                 In the real app this would come from your booking. HomeNext is
                 not connected to any account.
@@ -382,8 +382,8 @@ export function AnchorScreen() {
                       }
                       className={`min-w-0 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition-colors ${
                         isSelected
-                          ? "border-[#2F5BEA] bg-[#2F5BEA]/[0.08] text-[#2F5BEA]"
-                          : "border-[#DADDD5] bg-[#FFFFFF] text-[#14171F] hover:border-[#5D6472]"
+                          ? "border-[#0F7B5A] bg-[#0F7B5A]/[0.08] text-[#0F7B5A]"
+                          : "border-[#DCE5DF] bg-[#FFFFFF] text-[#14171F] hover:border-[#5D6472]"
                       }`}
                     >
                       <span className="block truncate">{option.label}</span>
@@ -394,7 +394,7 @@ export function AnchorScreen() {
             </div>
 
             {/* 2. Date Options */}
-            <div className="mt-7 border-t border-[#DADDD5] pt-6">
+            <div className="mt-7 border-t border-[#DCE5DF] pt-6">
               <span className="text-sm font-medium text-[#14171F]">
                 When was this service?
               </span>
@@ -414,13 +414,13 @@ export function AnchorScreen() {
                       onClick={() => handleSelectDateMethod(option.value)}
                       className={`min-w-0 rounded-xl border px-3.5 py-3 text-left transition-colors ${
                         isSelected
-                          ? "border-[#2F5BEA] bg-[#2F5BEA]/[0.08]"
-                          : "border-[#DADDD5] bg-[#FFFFFF] hover:border-[#5D6472]"
+                          ? "border-[#0F7B5A] bg-[#0F7B5A]/[0.08]"
+                          : "border-[#DCE5DF] bg-[#FFFFFF] hover:border-[#5D6472]"
                       }`}
                     >
                       <span
                         className={`block text-sm font-medium ${
-                          isSelected ? "text-[#2F5BEA]" : "text-[#14171F]"
+                          isSelected ? "text-[#0F7B5A]" : "text-[#14171F]"
                         }`}
                       >
                         {option.label}
@@ -435,7 +435,7 @@ export function AnchorScreen() {
 
               {/* Exact Date Panel */}
               {dateMethod === "exact" && (
-                <div className="mt-4 rounded-xl border border-[#DADDD5] bg-[#EEF0EC]/50 p-4">
+                <div className="mt-4 rounded-xl border border-[#DCE5DF] bg-[#F5F7F5]/50 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-[#5D6472]">
                       Enter local calendar date
@@ -444,7 +444,7 @@ export function AnchorScreen() {
                       <button
                         type="button"
                         onClick={handleUseToday}
-                        className="rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#2F5BEA] transition-colors hover:border-[#2F5BEA]"
+                        className="rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#0F7B5A] transition-colors hover:border-[#0F7B5A]"
                       >
                         Use today
                       </button>
@@ -452,7 +452,7 @@ export function AnchorScreen() {
                         <button
                           type="button"
                           onClick={handleClearExactDate}
-                          className="rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#5D6472] transition-colors hover:text-[#14171F]"
+                          className="rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#5D6472] transition-colors hover:text-[#14171F]"
                         >
                           Clear
                         </button>
@@ -476,7 +476,7 @@ export function AnchorScreen() {
                         placeholder="DD"
                         value={exactDay}
                         onChange={(event) => setExactDay(event.target.value)}
-                        className="mt-1 w-full rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#2F5BEA] focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#0F7B5A] focus:outline-none"
                       />
                     </div>
 
@@ -491,7 +491,7 @@ export function AnchorScreen() {
                         id="exact-month"
                         value={exactMonth}
                         onChange={(event) => setExactMonth(event.target.value)}
-                        className="mt-1 w-full rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] focus:border-[#2F5BEA] focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] focus:border-[#0F7B5A] focus:outline-none"
                       >
                         <option value="">Select month</option>
                         {MONTH_NAMES.map((name, index) => (
@@ -517,7 +517,7 @@ export function AnchorScreen() {
                         placeholder="YYYY"
                         value={exactYear}
                         onChange={(event) => setExactYear(event.target.value)}
-                        className="mt-1 w-full rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#2F5BEA] focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#0F7B5A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -525,7 +525,7 @@ export function AnchorScreen() {
                   {exactValidation && exactValidation.valid && (
                     <p
                       data-testid="exact-date-feedback"
-                      className="mt-3 text-sm font-medium text-[#2F5BEA]"
+                      className="mt-3 text-sm font-medium text-[#0F7B5A]"
                     >
                       Elapsed time: {exactValidation.displayLabel}
                     </p>
@@ -545,11 +545,11 @@ export function AnchorScreen() {
 
               {/* Approximate Date Panel */}
               {dateMethod === "approximate" && (
-                <div className="mt-4 rounded-xl border border-[#DADDD5] bg-[#EEF0EC]/50 p-4">
+                <div className="mt-4 rounded-xl border border-[#DCE5DF] bg-[#F5F7F5]/50 p-4">
                   <div
                     role="group"
                     aria-label="Approximate date format"
-                    className="inline-flex w-full rounded-lg border border-[#DADDD5] bg-[#FFFFFF] p-1 sm:w-auto"
+                    className="inline-flex w-full rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] p-1 sm:w-auto"
                   >
                     <button
                       type="button"
@@ -560,7 +560,7 @@ export function AnchorScreen() {
                       }}
                       className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:flex-none ${
                         approxKind === "weeks_ago"
-                          ? "bg-[#2F5BEA] text-white"
+                          ? "bg-[#0F7B5A] text-white"
                           : "text-[#5D6472] hover:text-[#14171F]"
                       }`}
                     >
@@ -575,7 +575,7 @@ export function AnchorScreen() {
                       }}
                       className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors sm:flex-none ${
                         approxKind === "month_year"
-                          ? "bg-[#2F5BEA] text-white"
+                          ? "bg-[#0F7B5A] text-white"
                           : "text-[#5D6472] hover:text-[#14171F]"
                       }`}
                     >
@@ -600,7 +600,7 @@ export function AnchorScreen() {
                           placeholder="e.g. 3"
                           value={approxWeeks}
                           onChange={(event) => setApproxWeeks(event.target.value)}
-                          className="w-28 rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#2F5BEA] focus:outline-none"
+                          className="w-28 rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#0F7B5A] focus:outline-none"
                         />
                         <span className="text-sm text-[#5D6472]">weeks ago</span>
                       </div>
@@ -618,7 +618,7 @@ export function AnchorScreen() {
                           id="approx-month"
                           value={approxMonth}
                           onChange={(event) => setApproxMonth(event.target.value)}
-                          className="mt-1 w-full rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] focus:border-[#2F5BEA] focus:outline-none"
+                          className="mt-1 w-full rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] focus:border-[#0F7B5A] focus:outline-none"
                         >
                           <option value="">Select month</option>
                           {MONTH_NAMES.map((name, index) => (
@@ -644,7 +644,7 @@ export function AnchorScreen() {
                           placeholder="YYYY"
                           value={approxYear}
                           onChange={(event) => setApproxYear(event.target.value)}
-                          className="mt-1 w-full rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#2F5BEA] focus:outline-none"
+                          className="mt-1 w-full rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/60 focus:border-[#0F7B5A] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -653,7 +653,7 @@ export function AnchorScreen() {
                   {approximateValidation && approximateValidation.valid && (
                     <p
                       data-testid="approx-date-feedback"
-                      className="mt-3 text-sm font-medium text-[#2F5BEA]"
+                      className="mt-3 text-sm font-medium text-[#0F7B5A]"
                     >
                       Timeframe: {approximateValidation.displayLabel}
                     </p>
@@ -675,7 +675,7 @@ export function AnchorScreen() {
               {(dateMethod === "unknown" || dateMethod === "not_recent") && (
                 <p
                   data-testid="skip-date-feedback"
-                  className="mt-4 rounded-xl border border-[#DADDD5] bg-[#EEF0EC]/50 px-4 py-3 text-sm text-[#5D6472]"
+                  className="mt-4 rounded-xl border border-[#DCE5DF] bg-[#F5F7F5]/50 px-4 py-3 text-sm text-[#5D6472]"
                 >
                   {dateMethod === "unknown"
                     ? "No problem — you can continue without remembering the exact service date."
@@ -685,7 +685,7 @@ export function AnchorScreen() {
             </div>
 
             {/* 3. Optional Home Details */}
-            <div className="mt-7 border-t border-[#DADDD5] pt-6">
+            <div className="mt-7 border-t border-[#DCE5DF] pt-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-sm font-medium text-[#14171F]">
                   About your home{" "}
@@ -720,8 +720,8 @@ export function AnchorScreen() {
                           }
                           className={`rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
                             isSelected
-                              ? "border-[#2F5BEA] bg-[#2F5BEA]/[0.08] text-[#2F5BEA]"
-                              : "border-[#DADDD5] bg-[#FFFFFF] text-[#14171F] hover:border-[#5D6472]"
+                              ? "border-[#0F7B5A] bg-[#0F7B5A]/[0.08] text-[#0F7B5A]"
+                              : "border-[#DCE5DF] bg-[#FFFFFF] text-[#14171F] hover:border-[#5D6472]"
                           }`}
                         >
                           {option.label}
@@ -754,8 +754,8 @@ export function AnchorScreen() {
                           }
                           className={`rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
                             isSelected
-                              ? "border-[#2F5BEA] bg-[#2F5BEA]/[0.08] text-[#2F5BEA]"
-                              : "border-[#DADDD5] bg-[#FFFFFF] text-[#14171F] hover:border-[#5D6472]"
+                              ? "border-[#0F7B5A] bg-[#0F7B5A]/[0.08] text-[#0F7B5A]"
+                              : "border-[#DCE5DF] bg-[#FFFFFF] text-[#14171F] hover:border-[#5D6472]"
                           }`}
                         >
                           {option.label}
@@ -768,7 +768,7 @@ export function AnchorScreen() {
             </div>
 
             {/* 4. Entry Path Selection */}
-            <div className="mt-7 border-t border-[#DADDD5] pt-6">
+            <div className="mt-7 border-t border-[#DCE5DF] pt-6">
               <span className="text-sm font-medium text-[#14171F]">
                 How would you like to begin?
               </span>
@@ -790,21 +790,21 @@ export function AnchorScreen() {
                       onClick={() => handleEntryClick(option.value)}
                       className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 text-left transition-all ${
                         isSelected
-                          ? "border-[#2F5BEA] bg-[#2F5BEA]/[0.08] ring-1 ring-[#2F5BEA]"
-                          : "border-[#DADDD5] bg-[#FFFFFF] hover:border-[#2F5BEA]"
+                          ? "border-[#0F7B5A] bg-[#0F7B5A]/[0.08] ring-1 ring-[#0F7B5A]"
+                          : "border-[#DCE5DF] bg-[#FFFFFF] hover:border-[#0F7B5A]"
                       }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <span
                             className={`text-sm font-semibold ${
-                              isSelected ? "text-[#2F5BEA]" : "text-[#14171F]"
+                              isSelected ? "text-[#0F7B5A]" : "text-[#14171F]"
                             }`}
                           >
                             {option.title}
                           </span>
                           {isSelected && (
-                            <span className="shrink-0 rounded-full bg-[#2F5BEA] px-2 py-0.5 text-[11px] font-medium text-white">
+                            <span className="shrink-0 rounded-full bg-[#0F7B5A] px-2 py-0.5 text-[11px] font-medium text-white">
                               Selected
                             </span>
                           )}
@@ -825,11 +825,11 @@ export function AnchorScreen() {
             <section
               aria-live="polite"
               data-testid="selected-anchor-summary"
-              className="rounded-2xl border border-[#2F5BEA]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-6"
+              className="rounded-2xl border border-[#0F7B5A]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
                     Context ready
                   </p>
                   <h3 className="mt-0.5 text-base font-semibold text-[#14171F]">
@@ -842,21 +842,21 @@ export function AnchorScreen() {
                   <button
                     type="button"
                     onClick={() => setStep("discovery")}
-                    className="rounded-lg bg-[#2F5BEA] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#2549C2]"
+                    className="rounded-lg bg-[#0F7B5A] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#0A654A]"
                   >
                     Continue to Discovery
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedEntryPath(null)}
-                    className="rounded-lg border border-[#DADDD5] px-3 py-1.5 text-xs font-medium text-[#5D6472] transition-colors hover:border-[#14171F] hover:text-[#14171F]"
+                    className="rounded-lg border border-[#DCE5DF] px-3 py-1.5 text-xs font-medium text-[#5D6472] transition-colors hover:border-[#14171F] hover:text-[#14171F]"
                   >
                     Clear selection
                   </button>
                 </div>
               </div>
 
-              <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-[#DADDD5] pt-4 text-sm sm:grid-cols-2">
+              <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-[#DCE5DF] pt-4 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-xs text-[#5D6472]">Entry path</dt>
                   <dd className="mt-0.5 font-medium text-[#14171F]">
