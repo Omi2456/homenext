@@ -314,10 +314,10 @@ export function DiscoveryScreen({
   return (
     <div className="space-y-6" data-testid="discovery-screen">
       {/* Connected Anchor Context Summary */}
-      <section className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-4 shadow-xs sm:p-5">
+      <section className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-4 shadow-xs sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
               {entryPath === "attention"
                 ? "Path A — Something needs attention"
                 : "Path B — Not sure what my home needs"}
@@ -326,7 +326,7 @@ export function DiscoveryScreen({
               {contextItems.map((item) => (
                 <span
                   key={item}
-                  className="rounded-lg border border-[#DADDD5] bg-[#F6F7F4] px-2.5 py-1 text-xs text-[#5D6472]"
+                  className="rounded-lg border border-[#DCE5DF] bg-[#F0F5F1] px-2.5 py-1 text-xs text-[#5D6472]"
                 >
                   {item}
                 </span>
@@ -338,7 +338,7 @@ export function DiscoveryScreen({
             type="button"
             onClick={onEditContext}
             disabled={isLoading}
-            className="shrink-0 rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] disabled:opacity-50"
+            className="shrink-0 rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A] disabled:opacity-50"
           >
             Edit context
           </button>
@@ -348,7 +348,7 @@ export function DiscoveryScreen({
       {/* Natural Language Discovery Form */}
       <section
         aria-labelledby="discovery-heading"
-        className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+        className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
       >
         <h2 id="discovery-heading" className="text-lg font-semibold text-[#14171F]">
           {entryPath === "attention"
@@ -377,7 +377,7 @@ export function DiscoveryScreen({
                   setErrorMessage(null);
                   setCanRetry(false);
                 }}
-                className="rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-3 py-1.5 text-left text-xs text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:bg-[#2F5BEA]/[0.06] disabled:opacity-50"
+                className="rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] px-3 py-1.5 text-left text-xs text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:bg-[#0F7B5A]/[0.06] disabled:opacity-50"
               >
                 {example}
               </button>
@@ -422,7 +422,7 @@ export function DiscoveryScreen({
                 ? "For example: My bedroom AC has been blowing warm air for 3 days..."
                 : "Optional: mention any rooms, appliances, or seasonal changes on your mind..."
             }
-            className="mt-2 w-full rounded-xl border border-[#DADDD5] bg-[#FFFFFF] p-3.5 text-sm leading-relaxed text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#2F5BEA] focus:outline-none disabled:bg-[#F6F7F4]"
+            className="mt-2 w-full rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] p-3.5 text-sm leading-relaxed text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#0F7B5A] focus:outline-none disabled:bg-[#F0F5F1]"
           />
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -431,7 +431,7 @@ export function DiscoveryScreen({
                 type="submit"
                 data-testid="discovery-submit"
                 disabled={isLoading}
-                className="rounded-xl bg-[#2F5BEA] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2549C2] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl bg-[#0F7B5A] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0A654A] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isLoading
                   ? "Understanding details..."
@@ -450,7 +450,7 @@ export function DiscoveryScreen({
                     setDescription("");
                     handleResetDiscovery();
                   }}
-                  className="rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#5D6472] transition-colors hover:border-[#14171F] hover:text-[#14171F] disabled:opacity-50"
+                  className="rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#5D6472] transition-colors hover:border-[#14171F] hover:text-[#14171F] disabled:opacity-50"
                 >
                   Start over
                 </button>
@@ -465,11 +465,11 @@ export function DiscoveryScreen({
             role="status"
             aria-live="polite"
             data-testid="discovery-loading"
-            className="mt-5 flex items-center gap-3 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-4 py-3 text-sm text-[#5D6472]"
+            className="mt-5 flex items-center gap-3 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] px-4 py-3 text-sm text-[#5D6472]"
           >
             <span
               aria-hidden="true"
-              className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#2F5BEA] border-t-transparent"
+              className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#0F7B5A] border-t-transparent"
             />
             <span>Extracting structured facts...</span>
           </div>
@@ -507,10 +507,10 @@ export function DiscoveryScreen({
         <section
           aria-labelledby="clarification-heading"
           data-testid="clarification-card"
-          className="rounded-2xl border border-[#2F5BEA]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+          className="rounded-2xl border border-[#0F7B5A]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
               Quick clarification
             </span>
             <span className="text-xs font-medium text-[#5D6472]">
@@ -544,7 +544,7 @@ export function DiscoveryScreen({
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleAnswerClarification(chip)}
-                className="rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:bg-[#2F5BEA]/[0.07] hover:text-[#2F5BEA] disabled:opacity-50"
+                className="rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] px-3.5 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:bg-[#0F7B5A]/[0.07] hover:text-[#0F7B5A] disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -557,7 +557,7 @@ export function DiscoveryScreen({
               event.preventDefault();
               handleAnswerClarification(customAnswer);
             }}
-            className="mt-4 flex flex-col gap-2 border-t border-[#DADDD5] pt-4 sm:flex-row"
+            className="mt-4 flex flex-col gap-2 border-t border-[#DCE5DF] pt-4 sm:flex-row"
           >
             <input
               type="text"
@@ -566,12 +566,12 @@ export function DiscoveryScreen({
               onChange={(event) => setCustomAnswer(event.target.value)}
               placeholder="Or type your own answer..."
               aria-label="Type your own answer"
-              className="min-w-0 flex-1 rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#2F5BEA] focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#0F7B5A] focus:outline-none"
             />
             <button
               type="submit"
               disabled={isLoading || !customAnswer.trim()}
-              className="shrink-0 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-4 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] disabled:opacity-50"
+              className="shrink-0 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] px-4 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A] disabled:opacity-50"
             >
               Send answer
             </button>
@@ -581,7 +581,7 @@ export function DiscoveryScreen({
 
       {/* Answered Clarification History */}
       {clarificationHistory.length > 0 && (
-        <section className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
+        <section className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-xs sm:p-6">
           <h3 className="text-sm font-semibold text-[#14171F]">
             Your answers ({clarificationHistory.length} / {MAX_CLARIFICATION_QUESTIONS})
           </h3>
@@ -589,7 +589,7 @@ export function DiscoveryScreen({
             {clarificationHistory.map((turn, idx) => (
               <li
                 key={`${turn.question}-${idx}`}
-                className="rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-3.5 py-2.5"
+                className="rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] px-3.5 py-2.5"
               >
                 <p className="text-xs text-[#5D6472]">{turn.question}</p>
                 <p className="mt-0.5 font-medium text-[#14171F]">{turn.answer}</p>
@@ -641,11 +641,11 @@ export function DiscoveryScreen({
           <section
             aria-live="polite"
             data-testid="decision-summary-card"
-            className="rounded-2xl border border-[#2F5BEA]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+            className="rounded-2xl border border-[#0F7B5A]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
           >
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#DADDD5] pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#DCE5DF] pb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
                   Next step
                 </p>
                 <h3
@@ -657,14 +657,14 @@ export function DiscoveryScreen({
               </div>
               <span
                 data-testid="decision-urgency"
-                className="rounded-full border border-[#DADDD5] bg-[#F6F7F4] px-3 py-1 text-xs font-medium text-[#14171F]"
+                className="rounded-full border border-[#DCE5DF] bg-[#F0F5F1] px-3 py-1 text-xs font-medium text-[#14171F]"
               >
                 {URGENCY_LABELS[result.decision.urgency]}
               </span>
             </div>
 
             {result.decision.primaryAction !== "no_action_needed" && result.decision.primaryAction !== "emergency_guidance" && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F6F7F4] p-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F0F5F1] p-3">
                 <div>
                   <p className="text-sm font-medium text-[#14171F]">Keep track of this at home</p>
                   <p className="text-xs text-[#5D6472]">Save this next step to your device-local My Home list.</p>
@@ -681,7 +681,7 @@ export function DiscoveryScreen({
                     setSaveToMyHomeError(!saved);
                   }}
                   disabled={savedToMyHome}
-                  className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-2 text-xs font-semibold text-[#2F5BEA] disabled:opacity-60"
+                  className="rounded-lg border border-[#0F7B5A] bg-white px-3 py-2 text-xs font-semibold text-[#0F7B5A] disabled:opacity-60"
                 >
                   {savedToMyHome ? "Saved to My Home" : "Save to My Home"}
                 </button>
@@ -689,13 +689,13 @@ export function DiscoveryScreen({
               </div>
             )}
             {canShowProfessionalActions && (
-              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-4">
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] p-4">
                 <a
                   href="https://www.urbancompany.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => recordLocalEvent("urban_company_cta_clicked")}
-                  className="rounded-xl bg-[#2F5BEA] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2549C2]"
+                  className="rounded-xl bg-[#0F7B5A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0A654A]"
                 >
                   Explore on Urban Company
                 </a>
@@ -703,7 +703,7 @@ export function DiscoveryScreen({
               </div>
             )}
             {result.decision.serviceBriefEligible && serviceBrief && (
-              <div className="mt-4 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-4">
+              <div className="mt-4 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-[#14171F]">Your service brief</p>
@@ -722,13 +722,13 @@ export function DiscoveryScreen({
                         setBriefCopyError(true);
                       }
                     }}
-                    className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-2 text-xs font-semibold text-[#2F5BEA]"
+                    className="rounded-lg border border-[#0F7B5A] bg-white px-3 py-2 text-xs font-semibold text-[#0F7B5A]"
                   >
                     {briefCopied ? "Copied" : "Copy service brief"}
                   </button>
                 </div>
                 {briefCopyError && <p role="alert" className="mt-2 text-xs text-red-700">Clipboard access was unavailable. You can select and copy the brief below.</p>}
-                <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg border border-[#DADDD5] bg-white p-3 text-xs leading-relaxed text-[#5D6472]">{serviceBrief}</pre>
+                <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg border border-[#DCE5DF] bg-white p-3 text-xs leading-relaxed text-[#5D6472]">{serviceBrief}</pre>
               </div>
             )}
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#14171F]">
@@ -768,7 +768,7 @@ export function DiscoveryScreen({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DADDD5] pt-3 text-xs text-[#5D6472]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE5DF] pt-3 text-xs text-[#5D6472]">
                 <span>
                   {result.explanation.source === "llm"
                     ? "Explanation: AI-written & post-checked"
@@ -783,7 +783,7 @@ export function DiscoveryScreen({
             {/* Grounded Follow-up Question (A3) */}
             <form
               onSubmit={handleFollowUpSubmit}
-              className="mt-4 border-t border-[#DADDD5] pt-4"
+              className="mt-4 border-t border-[#DCE5DF] pt-4"
             >
               <label
                 htmlFor="followup-question"
@@ -800,12 +800,12 @@ export function DiscoveryScreen({
                   disabled={followUpLoading}
                   onChange={(event) => setFollowUpQuestion(event.target.value)}
                   placeholder="Ask a follow-up question..."
-                  className="min-w-0 flex-1 rounded-xl border border-[#DADDD5] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#2F5BEA] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#0F7B5A] focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={followUpLoading || !followUpQuestion.trim()}
-                  className="shrink-0 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-4 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA] disabled:opacity-50"
+                  className="shrink-0 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] px-4 py-2 text-sm font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A] disabled:opacity-50"
                 >
                   {followUpLoading ? "Checking..." : "Ask follow-up"}
                 </button>
@@ -818,7 +818,7 @@ export function DiscoveryScreen({
               {followUpResult && (
                 <div
                   data-testid="followup-answer"
-                  className="mt-3 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-3 text-sm text-[#14171F]"
+                  className="mt-3 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] p-3 text-sm text-[#14171F]"
                 >
                   <p>{followUpResult.answer}</p>
                 </div>
@@ -832,11 +832,11 @@ export function DiscoveryScreen({
         <section
           aria-live="polite"
           data-testid="extracted-facts-card"
-          className="rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+          className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DADDD5] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE5DF] pb-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
                 Structured extraction
               </p>
               <h3 className="mt-0.5 text-base font-semibold text-[#14171F]">
@@ -845,7 +845,7 @@ export function DiscoveryScreen({
                   : "Facts understood so far"}
               </h3>
             </div>
-            <span className="rounded-lg border border-[#DADDD5] bg-[#F6F7F4] px-2.5 py-1 text-xs text-[#5D6472]">
+            <span className="rounded-lg border border-[#DCE5DF] bg-[#F0F5F1] px-2.5 py-1 text-xs text-[#5D6472]">
               Confidence: {formatToken(result.facts.confidence)}
             </span>
           </div>
@@ -887,7 +887,7 @@ export function DiscoveryScreen({
                 {result.facts.warningSigns.map((sign) => (
                   <span
                     key={sign}
-                    className="rounded-md border border-[#DADDD5] bg-[#F6F7F4] px-2 py-0.5 text-xs font-medium text-[#14171F]"
+                    className="rounded-md border border-[#DCE5DF] bg-[#F0F5F1] px-2 py-0.5 text-xs font-medium text-[#14171F]"
                   >
                     {formatToken(sign)}
                   </span>
@@ -901,7 +901,7 @@ export function DiscoveryScreen({
                   {result.facts.relevantContext.map((item) => (
                     <span
                       key={item}
-                      className="rounded-md border border-[#DADDD5] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#5D6472]"
+                      className="rounded-md border border-[#DCE5DF] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#5D6472]"
                     >
                       {item}
                     </span>
@@ -920,7 +920,7 @@ export function DiscoveryScreen({
           </dl>
 
           {result.clarification.isComplete && !result.decision && (
-            <p className="mt-4 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] px-3.5 py-2.5 text-xs text-[#5D6472]">
+            <p className="mt-4 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] px-3.5 py-2.5 text-xs text-[#5D6472]">
               Discovery step complete ({result.clarification.questionCount} of{" "}
               {result.clarification.maxQuestions} follow-up questions used).
             </p>
