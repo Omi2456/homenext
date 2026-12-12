@@ -1,0 +1,142 @@
+# HomeNext — AI Evidence Log
+
+**Purpose:** Submission evidence for the HomeNext customer-side household decision assistant prototype.  
+**Repository:** `Omi2456/homenext`  
+**Branch:** `fix/path-b-no-action-and-safety`  
+**Evidence updated:** 13 December 2026  
+**Important:** This log separates implementation evidence, offline test evidence, live integration evidence and items that remain unverified. Do not present the offline suites as end-to-end AI accuracy.
+
+## 1. Product hypothesis
+
+HomeNext explores whether a customer-side household decision assistant can help a customer identify a relevant next household action after an anchor service, including the valid outcome of taking no action. The business hypothesis is that better-timed, more relevant household guidance may support repeat service consideration. This prototype does not establish an increase in 90-day repeat bookings; that requires a controlled experiment using real booking data.
+
+## 2. AI-native architecture
+
+The implemented architecture is intentionally a constrained AI workflow rather than an autonomous agent:
+
+1. Customer input and optional anchor context.
+2. Raw-text safety screening before model use.
+3. Server-side Groq structured fact extraction.
+4. Zod schema validation and normalization into typed facts.
+5. Safety screening on extracted facts as well as raw text.
+6. Deterministic TypeScript decision engine selects urgency and primary action.
+7. Groq explanation generation grounded in extracted facts, selected decision and approved knowledge-base content.
+8. Explanation post-check for unsafe instructions, unsupported diagnosis, price/availability/booking claims and decision contradictions.
+9. Approved template fallback when generation is unavailable, times out, is rate-limited, returns invalid output or fails the post-check.
+10. Structured response to the customer.
+
+**Responsibility boundary:** The model extracts facts and explains a decision. It does not choose urgency, primary action, or deterministic Path B candidates. Safety overrides normal guidance.
+
+**Stack:** Next.js App Router, TypeScript, Tailwind CSS, Zod, Groq Chat Completions API, localStorage. Configured model: `openai/gpt-oss-20b`. API key is server-side only.
+
+## 3. Implemented product surface
+
+- Anchor context: previous service category, exact/approximate/unknown date choices, optional home ownership and home type, date validation, and independent-prototype disclaimer.
+- Path A: natural-language issue description, examples, clarification flow, free-text/chip answers, loading/error/retry handling.
+- Path B: deterministic check-in, fixed candidate categories, category-specific concern questions, and explicit no-current-need outcomes.
+- Decision and recommendation: deterministic urgency/action, explanatory output, safety handling, approved knowledge-base guidance and limitations.
+- Safety: raw-text and extracted-fact checks, emergency bypass, ambiguous-warning confirmation, and no ordinary recommendation/Urban Company CTA during safety handling.
+- Provider exploration: conditional Urban Company homepage CTA only when decision eligibility permits; no booking or contact is performed.
+- Service brief: provider-neutral, copyable customer brief when eligible.
+- My Home: browser-local saved needs, pending/in-progress/resolved status, optional revisit date, due indicator, delete and clear-all.
+- About & Privacy: prototype and data-use limitations.
+
+## 4. Validation evidence actually observed
+
+The following results were run by the project owner locally on the feature branch after pulling commit `99b6ed3`:
+
+| Check | Observed result | Scope |
+|---|---:|---|
+| `git pull --ff-only` | Fast-forward succeeded | Latest branch revision pulled |
+| `npm run typecheck` | Passed | TypeScript static type check |
+| Safety evaluation | **39/39 passed** | Offline safety regression cases |
+| Decision evaluation | **31/31 passed** | Offline deterministic decision cases using fixed canonical facts |
+| Decision repeatability | Passed | Same canonical inputs produced same decisions in the runner |
+| `npm run build` | Passed | Next.js production build and static generation |
+
+Node emitted an experimental type-stripping warning and a module-type warning during evaluation. They did not cause either suite or the build to fail.
+
+### What these numbers do and do not mean
+
+- 39/39 means all 39 included safety regression cases passed. It is not proof of general safety.
+- 31/31 means all 31 included deterministic decision cases passed for their supplied canonical facts. It does not measure whether Groq extracts those facts correctly from real customer language.
+- Repeatability is measured for the deterministic decision engine, not for the complete AI pipeline.
+- The decision suite explicitly records that it does not measure live Groq extraction, end-to-end clarification quality, or live LLM explanation quality.
+- A successful production build proves the application compiles; it does not prove live API credentials, deployment, browser flows or mobile usability.
+
+## 5. AI evaluation status and known evidence gaps
+
+| Evaluation dimension | Evidence status |
+|---|---|
+| Safety regression | Offline suite executed: 39/39 passed |
+| Deterministic decision accuracy on fixed facts | Offline suite executed: 31/31 passed |
+| Decision repeatability on identical canonical facts | Executed: passed |
+| Live extraction schema validity | Not yet measured as a representative evaluation set |
+| Extraction consistency across paraphrases | Not yet measured |
+| Semantic consistency across paraphrases | Not yet measured |
+| Context sensitivity across anchor/home context | Partially represented in decision cases; not a full AI pipeline metric |
+| Path B candidate routing and no-action | Implemented in pipeline; dedicated Path B evaluation suite still required |
+| Multi-candidate Path B output (0–3 needs) | Not yet evidenced; current interaction routes one selected category/concern at a time |
+| LLM explanation quality and groundedness | Not yet measured as a representative evaluation set |
+| Explanation post-check and fallback rate | Code path exists; aggregate evaluation rate not yet measured |
+| Follow-up answer groundedness | Not yet measured end-to-end |
+| Full live end-to-end pipeline | Not yet evidenced by an executed integration test |
+| Public deployment and incognito test | Not yet completed |
+| Responsive visual QA on deployed build | Not yet completed |
+
+## 6. Path B limitation to disclose
+
+Path B uses deterministic candidate/category routing and can return a no-action outcome. The current implementation is a guided, one-category-at-a-time flow. It should not be described as a fully evaluated multi-candidate ranking system that returns zero to three independently validated needs. The customer-selected category must not be mistaken for evidence that the household has a fault. Some chip mappings currently assign duration/severity defaults; these need review because a selected concern chip alone does not establish how long or how severe a problem is.
+
+## 7. Provider and privacy behaviour
+
+- Groq requests are made server-side; the key must not be exposed in client code or logs.
+- The application does not connect to Urban Company accounts, book services, message providers, scrape sites or claim prices/availability.
+- My Home data is stored in browser localStorage and can be cleared by the customer.
+- The optional local event counters are not business outcome data and should not be represented as actual repeat-booking measurements.
+- No user household descriptions should be written to analytics logs.
+
+## 8. Manual validation still required before submission
+
+Record date, browser/device and actual result for each test; do not mark pass without running it.
+
+- [ ] Path A: AC mild/recent case; inspect extracted facts, clarification and recommendation.
+- [ ] Path A: persistent AC case; confirm deterministic action changes appropriately.
+- [ ] Path A: AC with burning smell/sparks; confirm emergency bypass and no UC CTA.
+- [ ] Negation: “No burning smell, but there are sparks.”
+- [ ] Ambiguity: “Not sure if there is a burning smell.”
+- [ ] Path B: no concerns; verify no-action result.
+- [ ] Path B: select a category and a concern; verify category remains locked and no invented duration/severity.
+- [ ] Explanation: confirm source is LLM when available, otherwise approved template fallback; inspect post-check status.
+- [ ] Provider unavailable/rate-limited: confirm honest error or approved fallback, never fabricated AI output.
+- [ ] Service brief and conditional UC CTA.
+- [ ] My Home save, status update, revisit date, due indicator, delete and clear-all.
+- [ ] About & Privacy wording.
+- [ ] Desktop and mobile layout; keyboard/focus states.
+- [ ] Deployed preview, live Groq route, private/incognito session.
+
+## 9. Submission-safe claims
+
+You may say:
+
+- “HomeNext uses a constrained AI workflow: Groq extracts structured facts and generates grounded explanations, while deterministic TypeScript rules select urgency and the next action.”
+- “Safety checks run before and after extraction; emergency and ambiguous cases take precedence over ordinary recommendations.”
+- “The included offline suites passed 39/39 safety cases and 31/31 deterministic decision cases on the tested set.”
+- “The model is not allowed to select the final action or invent Path B candidates.”
+- “The prototype supports a no-action outcome and does not push a service booking when no current need is reported.”
+
+Do not say:
+
+- “The AI is 100% accurate/safe.”
+- “The entire AI pipeline passed 70/70 end-to-end tests.”
+- “Path B finds and ranks up to three real household needs” until that behaviour is implemented and evaluated.
+- “The product increases repeat bookings” without a controlled impact experiment.
+- “The MVP is deployed/live” until a public preview and live API flow have been tested.
+
+## 10. Next actions in order
+
+1. Fix any Path B fact-defaults that infer duration/severity not supplied by the customer.
+2. Add deterministic Path B evaluation cases, including at least two no-action cases and candidate/category locking.
+3. Add or verify an aggregate local event view/export without storing personal text.
+4. Deploy a preview from `fix/path-b-no-action-and-safety`, configure `GROQ_API_KEY` privately in Vercel, and run the manual smoke tests.
+5. Update this log with actual results only.
