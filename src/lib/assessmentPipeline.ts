@@ -442,9 +442,15 @@ export async function runAssessmentPipeline(
   if (
     input.entryPath === "not_sure" &&
     input.description.trim().length === 0 &&
-    clarificationCount >= 3
+    clarificationCount >= 2 &&
+    /what would you like to check|what have you noticed|which cleaning or upkeep need/i.test(
+      input.clarificationHistory[clarificationCount - 1].question
+    )
   ) {
-    const category = input.clarificationHistory.map((turn) => selectPathBCandidate(turn.answer)).find((value) => value !== null) ?? null;
+    const category = input.clarificationHistory
+      .slice(0, -1)
+      .map((turn) => selectPathBCandidate(turn.answer))
+      .find((value) => value !== null) ?? null;
     if (category) {
       const finalAnswer = input.clarificationHistory[input.clarificationHistory.length - 1].answer;
       const selectedFacts = factsFromPathBConcern(category, finalAnswer);
