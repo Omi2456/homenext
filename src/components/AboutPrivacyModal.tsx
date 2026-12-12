@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { formatLocalEventExport, getLocalEventCounts, LOCAL_EVENT_NAMES, type LocalEventCounts } from "@/lib/localEvents";
 
 interface AboutPrivacyModalProps {
   open: boolean;
@@ -8,6 +9,16 @@ interface AboutPrivacyModalProps {
 }
 
 export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
+  const [eventCounts, setEventCounts] = useState<LocalEventCounts>(() => getLocalEventCounts());
+  const [exportStatus, setExportStatus] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setEventCounts(getLocalEventCounts());
+      setExportStatus("");
+    }
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -75,6 +86,39 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
             server-side API and is not guaranteed to be a diagnosis.
           </p>
         </div>
+
+
+        <section className="mt-5 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-[#14171F]">Anonymous usage summary</h3>
+              <p className="mt-0.5 text-xs text-[#5D6472]">Aggregate event counts stored only in this browser.</p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(formatLocalEventExport());
+                  setExportStatus("Aggregate summary copied.");
+                } catch {
+                  setExportStatus("Clipboard unavailable. You can still review the counts above.");
+                }
+              }}
+              className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-1.5 text-xs font-semibold text-[#2F5BEA]"
+            >
+              Copy summary
+            </button>
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+            {LOCAL_EVENT_NAMES.map((name) => (
+              <div key={name} className="flex items-center justify-between gap-2 text-xs">
+                <dt className="text-[#5D6472]">{name.replaceAll("_", " ")}</dt>
+                <dd className="font-semibold tabular-nums text-[#14171F]">{eventCounts[name]}</dd>
+              </div>
+            ))}
+          </dl>
+          {exportStatus && <p role="status" className="mt-2 text-xs text-[#2F5BEA]">{exportStatus}</p>}
+        </section>
 
         <div className="mt-6 flex justify-end">
           <button
