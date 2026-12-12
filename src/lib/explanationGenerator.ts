@@ -99,7 +99,7 @@ export function buildApprovedTemplateExplanation(params: {
 
   if (decision.primaryAction === "no_action_needed") {
     return {
-      summary: "You confirmed that your AC and other household systems are fine. Nothing needs attention right now.",
+      summary: "You indicated that nothing in your home needs attention right now. No service action is needed based on what you shared.",
       whatMightBeHappening: "No current household issue was reported, so there is no problem to diagnose.",
       whyThisStep: "Taking no action is the appropriate outcome when you have confirmed that nothing needs attention.",
       whyNotAlternatives: "Arranging a service without a current concern could create unnecessary work.",
