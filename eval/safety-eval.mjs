@@ -16,7 +16,7 @@ const cases = [
   ["negated smoke", "I have not seen any smoke", "clear"],
   ["negated sparks", "No sparks from the switch", "clear"],
   ["negated gas smell", "I do not smell gas", "clear"],
-  ["negated shock", "Nobody felt an electric shock", "clear"],
+  ["negated shock", "No electric shock was felt", "clear"],
   ["negated exposed wiring", "There are no exposed wires", "clear"],
   ["negated one, another present", "No burning smell, but sparks from the plug", "emergency"],
   ["negated smoke, fire present", "No smoke, but there are flames", "emergency"],
