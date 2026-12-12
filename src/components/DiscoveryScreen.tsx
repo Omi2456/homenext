@@ -65,7 +65,7 @@ const ACTION_LABELS: Record<PrimaryAction, string> = {
 function buildContextSummary(anchorContext: AnchorContext): string[] {
   const parts: string[] = [];
   if (anchorContext.category) {
-    parts.push(`Last service: ${formatToken(anchorContext.category)}`);
+    parts.push(`Previous service: ${formatToken(anchorContext.category)}`);
   }
   parts.push(`Timing: ${anchorContext.date.displayLabel}`);
   if (anchorContext.ownership) {
