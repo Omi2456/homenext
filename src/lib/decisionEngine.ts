@@ -389,6 +389,77 @@ function decideApplianceOrGeneral(
         };
   }
 
+  // Category-aware handling beyond AC/plumbing/electrical. These rules remain conservative:
+  // unknown duration/severity is clarified, and the model never selects the action.
+  if (facts.category === "washing_machine") {
+    if ((facts.symptom === "water_leak" || facts.symptom === "not_draining") && facts.severity !== "mild") {
+      return {
+        urgency: facts.severity === "severe" ? "professional_soon" : "plan_ahead",
+        primaryAction: "professional",
+        reasonCodes: ["WASHING_MACHINE_LEAK_OR_DRAIN_FAILURE"],
+        approvedExplanationFacts: ["A washer leak or persistent drainage failure warrants appliance inspection; the cause cannot be confirmed remotely."],
+      };
+    }
+    if (facts.symptom === "not_turning_on" || facts.symptom === "not_spinning" || facts.symptom === "not_filling_water") {
+      return {
+        urgency: facts.severity === "severe" ? "professional_soon" : "plan_ahead",
+        primaryAction: "professional",
+        reasonCodes: ["WASHING_MACHINE_FUNCTIONAL_FAILURE"],
+        approvedExplanationFacts: ["The reported washer function is not completing normally; a qualified appliance technician can inspect it."],
+      };
+    }
+    if (facts.symptom === "excessive_vibration_or_noise" || facts.symptom === "bad_smell") {
+      if ((facts.duration === "unknown" || facts.severity === "unknown") && canAskMore) {
+        return {
+          urgency: "undetermined",
+          primaryAction: "ask_more",
+          reasonCodes: ["WASHING_MACHINE_NEEDS_CONTEXT"],
+          approvedExplanationFacts: ["Duration and impact are needed before choosing between observation and service."],
+        };
+      }
+      return facts.severity === "mild" && isRecentDuration(facts.duration)
+        ? { urgency: "monitor", primaryAction: "monitor", reasonCodes: ["WASHING_MACHINE_MILD_RECENT"], approvedExplanationFacts: ["A mild recent noise or odor without warning signs can be observed briefly."] }
+        : { urgency: "plan_ahead", primaryAction: "professional", reasonCodes: ["WASHING_MACHINE_PERSISTENT_NOISE_OR_ODOR"], approvedExplanationFacts: ["Persistent or disruptive washer noise or odor warrants inspection."] };
+    }
+  }
+
+  if (facts.category === "refrigerator") {
+    if (facts.symptom === "not_cooling" || facts.symptom === "fridge_warm_freezer_ok" || facts.symptom === "not_turning_on") {
+      if (facts.duration === "unknown" && canAskMore) {
+        return { urgency: "undetermined", primaryAction: "ask_more", reasonCodes: ["REFRIGERATOR_COOLING_NEEDS_DURATION"], approvedExplanationFacts: ["How long cooling has been affected changes the appropriate next step."] };
+      }
+      return { urgency: facts.severity === "mild" && facts.duration === "started_today" ? "monitor" : "professional_soon",
+        primaryAction: facts.severity === "mild" && facts.duration === "started_today" ? "safe_basic_check" : "professional",
+        reasonCodes: ["REFRIGERATOR_COOLING_OR_POWER_ISSUE"],
+        approvedExplanationFacts: ["A refrigerator cooling or power issue can affect food storage; avoid opening panels or attempting electrical repair."] };
+    }
+    if (facts.symptom === "water_leak" || facts.symptom === "noisy") {
+      return { urgency: facts.severity === "mild" && isRecentDuration(facts.duration) ? "monitor" : "plan_ahead",
+        primaryAction: facts.severity === "mild" && isRecentDuration(facts.duration) ? "monitor" : "professional",
+        reasonCodes: ["REFRIGERATOR_LEAK_OR_NOISE"],
+        approvedExplanationFacts: ["A persistent refrigerator leak or unusual noise merits an appliance inspection."] };
+    }
+  }
+
+  if (facts.category === "cleaning") {
+    if (facts.symptom === "unknown") {
+      return canAskMore
+        ? { urgency: "undetermined", primaryAction: "ask_more", reasonCodes: ["CLEANING_SCOPE_NEEDS_CLARIFICATION"], approvedExplanationFacts: ["The type of cleaning or hygiene concern is not clear yet."] }
+        : { urgency: "undetermined", primaryAction: "cannot_assess", reasonCodes: ["CLEANING_SCOPE_INSUFFICIENT"], approvedExplanationFacts: ["The cleaning need could not be identified reliably."] };
+    }
+    return { urgency: "plan_ahead", primaryAction: "professional", reasonCodes: ["CLEANING_CUSTOMER_SELECTED_SCOPE"], approvedExplanationFacts: ["The customer identified a cleaning or upkeep task; this is a planning need, not a diagnosis or urgent fault."] };
+  }
+
+  if (facts.category === "painting" || facts.category === "waterproofing" || facts.category === "pest_control" || facts.category === "chimney" || facts.category === "carpentry" || facts.category === "water_purifier") {
+    if (facts.symptom === "inspection_requested" || facts.symptom === "general_upkeep") {
+      return { urgency: "plan_ahead", primaryAction: "professional", reasonCodes: ["HOME_MAINTENANCE_PLANNED_INSPECTION"], approvedExplanationFacts: ["The customer requested a planned household maintenance check; scope should be confirmed before work begins."] };
+    }
+    if (facts.severity === "mild" && isRecentDuration(facts.duration)) {
+      return { urgency: "monitor", primaryAction: "monitor", reasonCodes: ["HOME_MAINTENANCE_MILD_RECENT"], approvedExplanationFacts: ["A mild recent concern without warning signs can be observed briefly before arranging work."] };
+    }
+    return { urgency: facts.severity === "severe" ? "professional_soon" : "plan_ahead", primaryAction: "professional", reasonCodes: ["HOME_MAINTENANCE_CATEGORY_INSPECTION"], approvedExplanationFacts: ["This household maintenance concern needs an on-site scope check; HomeNext cannot confirm its cause remotely."] };
+  }
+
   if ((facts.duration === "unknown" || facts.severity === "unknown") && canAskMore) {
     return {
       urgency: "undetermined",
