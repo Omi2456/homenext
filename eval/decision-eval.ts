@@ -6,6 +6,7 @@ import type { AnchorContext } from "../src/types/anchor";
 import type { PrimaryAction, Urgency } from "../src/types/decision";
 import type { ExtractedFacts, ExtractionCategory } from "../src/types/extraction";
 
+async function main() {
 const anchor: AnchorContext = {
   category: "ac",
   dateMethod: "exact",
@@ -124,3 +125,10 @@ for (const item of results.filter((entry) => !entry.passed)) {
 }
 assert.equal(report.failed, 0, `${report.failed} decision scenario(s) failed`);
 assert.equal(report.repeatability, true, "Decision engine repeatability failed");
+
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
