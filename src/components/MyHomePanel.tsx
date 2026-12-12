@@ -29,11 +29,13 @@ function readItems(): HomeNeed[] {
   }
 }
 
-function writeItems(items: HomeNeed[]) {
+function writeItems(items: HomeNeed[]): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    return true;
   } catch {
-    // Storage may be unavailable or full; the current session remains usable.
+    // Storage may be unavailable or full; do not claim the item was saved.
+    return false;
   }
 }
 
@@ -53,8 +55,7 @@ export function saveHomeNeed(input: Pick<HomeNeed, "title" | "category" | "nextS
     createdAt: new Date().toISOString(),
     revisitDate: "",
   };
-  writeItems([next, ...items]);
-  return true;
+  return writeItems([next, ...items]);
 }
 
 function isDue(item: HomeNeed): boolean {
