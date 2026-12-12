@@ -21,7 +21,7 @@ const SIGN_RULES: ReadonlyArray<SignRule> = [
     sign: "gas_smell",
     label: "gas smell",
     patterns: [
-      /\b(?:gas\s+smell|smell\s+of\s+gas|smelling\s+gas|lpg\s+smell|gas\s+leak(?:ing)?|gas\s+ki\s+smell|gas\s+odou?r|rotten\s+egg\s+smell)\b/i,
+      /\b(?:gas\s+smell|smell\s+(?:of\s+)?gas|smelling\s+gas|can\s+smell\s+gas|lpg\s+smell|gas\s+leak(?:ing)?|gas\s+ki\s+smell|gas\s+odou?r|rotten\s+egg\s+smell)\b/i,
     ],
     confirmationQuestion:
       "You mentioned a possible gas smell. Do you notice any gas odor right now?",
@@ -93,7 +93,7 @@ const SIGN_RULES: ReadonlyArray<SignRule> = [
     sign: "water_near_electrical",
     label: "water near electrical sockets or appliances",
     patterns: [
-      /\b(?:water\s+(?:near|on|in|into|onto|dripping\s+(?:on|onto|into)|leaking\s+(?:on|onto|into))\s+(?:the\s+|a\s+|an\s+|my\s+|our\s+)?(?:electrical|socket|sockets|outlet|outlets|switch|switches|switchboard|plug|plugs|wiring|wires|mcb|breaker|appliance)|wet\s+(?:socket|switchboard|outlet|plug))\b/i,
+      /\b(?:water\s+(?:(?:is\s+)?(?:near|on|in|into|onto)|(?:is\s+)?(?:dripping|leaking)\s+(?:on|onto|into)|(?:dripping|leaking)\s+(?:on|onto|into))\s+(?:the\s+|a\s+|an\s+|my\s+|our\s+)?(?:electrical|socket|sockets|outlet|outlets|switch|switches|switchboard|plug|plugs|wiring|wires|mcb|breaker|appliance)|wet\s+(?:socket|switchboard|outlet|plug))\b/i,
     ],
     confirmationQuestion:
       "You mentioned possible water near electrical parts. Is water dripping onto or pooling near any socket, switchboard, or electrical unit?",
@@ -152,7 +152,11 @@ function classifyClauseMatch(
 
   // Ambiguity cues anywhere shortly before the warning sign in the same clause
   const recentBefore = before.slice(-60);
-  if (AMBIGUITY_BEFORE_REGEX.test(recentBefore) || /^\s*\?/.test(after)) {
+  if (
+    AMBIGUITY_BEFORE_REGEX.test(recentBefore) ||
+    /\b(?:unsure|uncertain|not\s+sure|maybe|possibly|shayad)\b.{0,35}$/i.test(before) ||
+    /^\s*\?/.test(after)
+  ) {
     return "ambiguous";
   }
 
