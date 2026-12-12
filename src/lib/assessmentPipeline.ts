@@ -357,6 +357,28 @@ export async function runAssessmentPipeline(
     };
   }
 
+  if (
+    input.entryPath === "not_sure" &&
+    input.description.trim().length === 0 &&
+    clarificationCount === 2 &&
+    input.clarificationHistory[clarificationCount - 1].question.toLowerCase().includes("which part of your home")
+  ) {
+    const category = selectPathBCandidate(input.clarificationHistory[clarificationCount - 1].answer);
+    if (category) {
+      const facts = factsForPathBCandidate(category);
+      const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
+      const decision = evaluateDecision({ facts, safety, anchorContext: input.anchorContext, clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS });
+      return {
+        facts,
+        clarification: { question: buildPathBConcernQuestion(category), questionCount: clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
+        safety,
+        decision,
+        explanation: null,
+        meta: { model: "deterministic_path_b_candidates", attemptCount: 0 },
+      };
+    }
+  }
+
   // Once a Path B category has been explicitly selected, lock extraction to that candidate.
   const pathBCandidate = input.entryPath === "not_sure"
     ? input.clarificationHistory.map((turn) => selectPathBCandidate(turn.answer)).find((value) => value !== null) ?? null
