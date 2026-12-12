@@ -78,7 +78,7 @@ function factsFromPathBConcern(category: PathBCandidate, answer: string): Extrac
     missingInformation: [],
     confidence: "high" as const,
   };
-  const make = (symptom: string, duration = base.duration, severity = base.severity) =>
+  const make = (symptom: string, duration: ExtractedFacts["duration"] = base.duration, severity: ExtractedFacts["severity"] = base.severity) =>
     ({ ...base, category, symptom, duration, severity }) as ExtractedFacts;
 
   if (category === "ac") {
