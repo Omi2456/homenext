@@ -112,7 +112,7 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
             {LOCAL_EVENT_NAMES.map((name) => (
               <div key={name} className="flex items-center justify-between gap-2 text-xs">
-                <dt className="text-[#5D6472]">{name.replaceAll("_", " ")}</dt>
+                <dt className="text-[#5D6472]">{name.split("_").join(" ")}</dt>
                 <dd className="font-semibold tabular-nums text-[#14171F]">{eventCounts[name]}</dd>
               </div>
             ))}
