@@ -50,7 +50,7 @@ npm run eval
 npm run build
 ```
 
-The current evaluation command runs a deterministic safety regression suite covering critical warning signs, symptom-scoped negation, ambiguity, double negatives, mixed English/Hinglish, and extracted-fact checks. It writes the actual run to `eval/reports/latest.json`. It does **not yet represent a full end-to-end evaluation of extraction, clarification, decision quality, explanation post-checks, or live Groq behaviour**; those remain separate validation work.
+The current evaluation command runs two offline suites: (1) 39 raw-text and extracted-fact safety regression cases, written to `eval/reports/latest.json`; and (2) 31 deterministic decision-engine scenarios across deep-guidance, basic-discovery and unsupported categories, written to `eval/reports/decision-latest.json`. The decision suite also checks repeatability for identical canonical facts. These suites do **not** measure live Groq extraction accuracy, full end-to-end clarification quality, or live LLM explanation quality; those require separate integration and manual validation. Path B candidate routing is deterministic: fixed customer-selected category choices and concern mappings are used, and the model cannot switch the selected category. The Path B no-action outcomes are deterministic.
 
 ## Rate limits and fallbacks
 
@@ -60,7 +60,7 @@ Groq rate limits depend on the account, model and current provider limits. A rat
 
 Configure `GROQ_API_KEY` in the deployment environment (server-side only), deploy the feature branch preview, then validate:
 - Home screen and discovery flow on desktop and mobile.
-- Path A and Path B, including a confirmed no-action outcome.
+- Path A and Path B, including category selection, concern mapping, and both confirmed no-action outcomes.
 - Emergency and ambiguous safety cases.
 - Groq extraction and explanation with the deployed environment variable.
 - Template fallback when the provider is unavailable or rate-limited.
