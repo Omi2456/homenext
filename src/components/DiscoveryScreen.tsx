@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { AnchorContext, EntryPath } from "@/types/anchor";
 import { saveHomeNeed } from "@/components/MyHomePanel";
 import { getKnowledgeBaseEntry } from "@/lib/knowledgeBase";
+import { recordLocalEvent } from "@/lib/localEvents";
 import type {
   FollowUpAnswerResult,
   PrimaryAction,
@@ -180,6 +181,12 @@ export function DiscoveryScreen({
       setClarificationHistory(nextHistory);
       setResult(body);
       recordLocalEvent("assessment_completed");
+      if (body.clarification.isComplete && body.decision) {
+        recordLocalEvent("action_selected");
+        if (body.decision.primaryAction === "cannot_assess") {
+          recordLocalEvent("cannot_assess_shown");
+        }
+      }
       setSavedToMyHome(false);
       setSaveToMyHomeError(false);
       setCustomAnswer("");
@@ -226,6 +233,7 @@ export function DiscoveryScreen({
       ...clarificationHistory,
       { question: activeQuestion.question, answer: cleaned },
     ];
+    recordLocalEvent("questions_answered");
     void runExtraction(description, nextHistory);
   };
 
@@ -301,16 +309,7 @@ export function DiscoveryScreen({
         "This brief is customer-prepared. HomeNext has not booked or contacted a provider."
       ].join("\n")
     : "";
-  const recordLocalEvent = (eventName: string) => {
-    try {
-      const key = "homenext.events.v1";
-      const current = JSON.parse(window.localStorage.getItem(key) || "{}") as Record<string, number>;
-      current[eventName] = (Number(current[eventName]) || 0) + 1;
-      window.localStorage.setItem(key, JSON.stringify(current));
-    } catch {
-      // Analytics are optional; never block the customer journey if storage is unavailable.
-    }
-  };
+
 
   return (
     <div className="space-y-6" data-testid="discovery-screen">
