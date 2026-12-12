@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { AboutPrivacyModal } from "@/components/AboutPrivacyModal";
 import { DiscoveryScreen } from "@/components/DiscoveryScreen";
+import { MyHomePanel } from "@/components/MyHomePanel";
 import {
   MONTH_NAMES,
   getTodayLocalCalendarDate,
@@ -101,6 +102,7 @@ function getHomeTypeLabel(homeType?: HomeType): string {
 
 export function AnchorScreen() {
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [myHomeOpen, setMyHomeOpen] = useState(false);
 
   const [category, setCategory] = useState<ServiceCategory | null>(null);
   const [dateMethod, setDateMethod] = useState<DateMethod>("exact");
@@ -294,6 +296,14 @@ export function AnchorScreen() {
             </p>
           </div>
 
+          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMyHomeOpen(true)}
+            className="shrink-0 rounded-lg border border-[#DADDD5] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
+          >
+            My Home
+          </button>
           <button
             type="button"
             onClick={() => setAboutOpen(true)}
@@ -301,6 +311,7 @@ export function AnchorScreen() {
           >
             About &amp; Privacy
           </button>
+          </div>
         </header>
 
         {/* Main Content */}
@@ -887,6 +898,7 @@ export function AnchorScreen() {
       </div>
 
       <AboutPrivacyModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <MyHomePanel open={myHomeOpen} onClose={() => setMyHomeOpen(false)} />
     </div>
   );
 }
