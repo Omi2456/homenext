@@ -97,6 +97,23 @@ export function buildApprovedTemplateExplanation(params: {
     };
   }
 
+  if (decision.primaryAction === "no_action_needed") {
+    return {
+      summary: "You confirmed that your AC and other household systems are fine. Nothing needs attention right now.",
+      whatMightBeHappening: "No current household issue was reported, so there is no problem to diagnose.",
+      whyThisStep: "Taking no action is the appropriate outcome when you have confirmed that nothing needs attention.",
+      whyNotAlternatives: "Arranging a service without a current concern could create unnecessary work.",
+      whatToObserveOrPrepare: ["You can return to HomeNext if you notice a new issue or want to check a specific household need later."],
+      questionsForProvider: [],
+      cannotDetermineRemotely: [],
+      source: "template_fallback",
+      fallbackReason: params.fallbackReason ?? "not_applicable",
+      postCheckPassed: true,
+      postCheckViolations: params.postCheckViolations,
+      model: params.model,
+    };
+  }
+
   const possibilities =
     symptomInfo?.nonDiagnosticPossibilities[0] ??
     "There are several possible mechanical, setting, or upkeep reasons that cannot be confirmed without an on-site check.";
