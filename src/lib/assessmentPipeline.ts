@@ -365,7 +365,7 @@ export async function runAssessmentPipeline(
   }
 
   // Path B uses a fixed, deterministic candidate list. The LLM cannot invent or reorder candidates.
-  if (input.entryPath === "not_sure" && input.description.trim().length === 0 && clarificationCount === 1) {
+  if (input.entryPath === "not_sure" && input.description.trim().length === 0 && clarificationCount === 1 && rawSafety.status === "clear") {
     const firstAnswer = input.clarificationHistory[0].answer.trim().toLowerCase();
     const broadQuestion = input.clarificationHistory[0].question.toLowerCase();
     if (/anything in your home|anything.*noticed|household/i.test(broadQuestion) &&
