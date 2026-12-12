@@ -451,7 +451,7 @@ export async function runAssessmentPipeline(
       if (selectedFacts || (category === "cleaning" && /no cleaning needed/i.test(finalAnswer))) {
         const facts = selectedFacts ?? buildNoActionFacts();
         const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
-        const decision = selectedFacts
+        const decision = selectedFacts || safety.status !== "clear"
           ? evaluateDecision({ facts, safety, anchorContext: input.anchorContext, clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS })
           : {
               urgency: "no_action" as const,
