@@ -187,7 +187,7 @@ export async function runAssessmentPipeline(
   const safety = evaluateSafety({
     description: input.description,
     clarificationHistory: input.clarificationHistory,
-    facts: finalFacts,
+    facts: extraction.facts,
   });
 
   // Path B: an explicit negative answer to the broad household check-in is a valid outcome.
@@ -219,6 +219,30 @@ export async function runAssessmentPipeline(
         clarificationCount,
         maxQuestions: MAX_CLARIFICATION_QUESTIONS,
       });
+
+  // A confirmed no-need outcome is deterministic and does not require an LLM explanation.
+  if (noHouseholdNeedsConfirmed) {
+    const explanation = buildApprovedTemplateExplanation({
+      facts: finalFacts,
+      decision,
+      safety,
+      fallbackReason: "not_applicable",
+      model: extraction.meta.model,
+    });
+    return {
+      facts: finalFacts,
+      clarification: {
+        question: null,
+        questionCount: clarificationCount,
+        maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+        isComplete: true,
+      },
+      safety,
+      decision,
+      explanation,
+      meta: extraction.meta,
+    };
+  }
 
   // 5. Safety emergency override if extracted facts revealed a hazard
   if (safety.status === "emergency") {
