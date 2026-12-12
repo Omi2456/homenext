@@ -115,8 +115,7 @@ function hasExplicitNoHouseholdNeeds(input: ExtractRequestInput): boolean {
   const isBroadHouseholdQuestion =
     /other household systems|anything else|anything at home|anything in your home|household needs|home needs|any concerns/.test(question);
   const isExplicitNegative =
-    /^(?:no[, ]*)?(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues(?: right now)?|no concerns(?: right now)?|it's fine|its fine|all clear)$/.test(answer) ||
-    /^no[, ]+(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues|no concerns|it's fine|its fine)$/.test(answer);
+    /^(?:no concerns?(?: right now)?|no issues?(?: right now)?|no[, ]+(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|it's fine|its fine)|everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|it's fine|its fine|all clear)$/.test(answer);
 
   return isBroadHouseholdQuestion && isExplicitNegative;
 }
