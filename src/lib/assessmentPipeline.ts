@@ -14,6 +14,73 @@ import {
   type ExtractSuccessResponse,
 } from "@/types/extraction";
 
+type PathBCandidate = "ac" | "plumbing" | "electrical" | "washing_machine" | "refrigerator" | "cleaning" | "painting" | "waterproofing" | "pest_control" | "chimney" | "carpentry" | "water_purifier";
+
+const PATH_B_CANDIDATE_CHOICES: Array<{ category: PathBCandidate; labels: string[] }> = [
+  { category: "ac", labels: ["ac", "air conditioner", "cooling"] },
+  { category: "plumbing", labels: ["plumbing", "tap", "pipe", "drain", "water leak"] },
+  { category: "electrical", labels: ["electrical", "switch", "socket", "wiring", "power"] },
+  { category: "washing_machine", labels: ["washing machine", "washer"] },
+  { category: "refrigerator", labels: ["refrigerator", "fridge"] },
+  { category: "cleaning", labels: ["cleaning", "bathroom", "kitchen", "deep clean", "upkeep"] },
+  { category: "painting", labels: ["painting", "paint"] },
+  { category: "waterproofing", labels: ["waterproofing", "damp", "seepage"] },
+  { category: "pest_control", labels: ["pest", "insects", "cockroach", "termite"] },
+  { category: "chimney", labels: ["chimney"] },
+  { category: "carpentry", labels: ["carpentry", "furniture", "woodwork"] },
+  { category: "water_purifier", labels: ["water purifier", "purifier", "ro"] },
+];
+
+function selectPathBCandidate(answer: string): PathBCandidate | null {
+  const normalized = answer.trim().toLowerCase();
+  for (const candidate of PATH_B_CANDIDATE_CHOICES) {
+    if (candidate.labels.some((label) => normalized === label || normalized.includes(label))) {
+      return candidate.category;
+    }
+  }
+  return null;
+}
+
+function buildPathBCategoryQuestion(): ClarificationQuestion {
+  return {
+    id: "path_b_choose_area",
+    question: "Which part of your home would you like to check?",
+    answerChips: ["AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning"],
+    reason: "Choose only an area you actually want to check; your previous booking does not imply a current need.",
+  };
+}
+
+function buildPathBConcernQuestion(category: PathBCandidate): ClarificationQuestion {
+  const questions: Record<PathBCandidate, ClarificationQuestion> = {
+    ac: { id: "path_b_ac_concern", question: "What would you like to check about your AC?", answerChips: ["Cooling", "Water leakage", "Noise or smell", "Not turning on", "Routine service"] },
+    plumbing: { id: "path_b_plumbing_concern", question: "What have you noticed with your plumbing?", answerChips: ["Leak or dripping", "Slow or blocked drain", "Low water pressure", "No water", "Routine check"] },
+    electrical: { id: "path_b_electrical_concern", question: "What have you noticed with the electrical fitting?", answerChips: ["Breaker trips", "Flickering lights", "Socket or switch issue", "Wiring concern", "Routine check"] },
+    washing_machine: { id: "path_b_washer_concern", question: "What would you like to check about your washing machine?", answerChips: ["Not draining", "Not spinning", "Water leak", "Noise or vibration", "Routine check"] },
+    refrigerator: { id: "path_b_fridge_concern", question: "What would you like to check about your refrigerator?", answerChips: ["Not cooling", "Frost buildup", "Water leak", "Noise", "Routine check"] },
+    cleaning: { id: "path_b_cleaning_concern", question: "Which cleaning or upkeep need do you have in mind?", answerChips: ["Bathroom deep clean", "Kitchen cleaning", "Stain or scale removal", "General upkeep", "No cleaning needed"] },
+    painting: { id: "path_b_painting_concern", question: "What would you like to check about the paintwork?", answerChips: ["Peeling or damaged paint", "Fresh painting", "Inspection only"] },
+    waterproofing: { id: "path_b_waterproofing_concern", question: "What have you noticed on the wall or ceiling?", answerChips: ["Damp patch", "Seepage", "Peeling paint", "Inspection only"] },
+    pest_control: { id: "path_b_pest_concern", question: "What pest-related concern have you noticed?", answerChips: ["Insects seen", "Recurring pests", "Preventive check"] },
+    chimney: { id: "path_b_chimney_concern", question: "What would you like to check about the chimney?", answerChips: ["Reduced suction", "Grease buildup", "Routine cleaning"] },
+    carpentry: { id: "path_b_carpentry_concern", question: "What would you like to check around furniture or fittings?", answerChips: ["Loose or broken fitting", "Door or drawer issue", "Furniture repair"] },
+    water_purifier: { id: "path_b_purifier_concern", question: "What would you like to check about the water purifier?", answerChips: ["Water taste or flow", "Filter concern", "Routine service"] },
+  };
+  return questions[category];
+}
+
+function factsForPathBCandidate(category: PathBCandidate): ExtractedFacts {
+  return {
+    category,
+    symptom: "unknown",
+    duration: "unknown",
+    severity: "unknown",
+    warningSigns: ["none_reported"],
+    relevantContext: ["Path B candidate selected explicitly by the customer."],
+    missingInformation: ["specific_symptom"],
+    confidence: "high",
+  } as ExtractedFacts;
+}
+
 function inferEmergencyFacts(
   input: ExtractRequestInput,
   detectedSigns: ExtractedFacts["warningSigns"]
@@ -237,8 +304,76 @@ export async function runAssessmentPipeline(
     };
   }
 
+  // Path B uses a fixed, deterministic candidate list. The LLM cannot invent or reorder candidates.
+  if (input.entryPath === "not_sure" && input.description.trim().length === 0 && clarificationCount === 1) {
+    const firstAnswer = input.clarificationHistory[0].answer.trim().toLowerCase();
+    const broadQuestion = input.clarificationHistory[0].question.toLowerCase();
+    if (/anything in your home|anything.*noticed|household/i.test(broadQuestion) &&
+        /^(no concerns?( right now)?|no issues?( right now)?|nothing( needs attention)?|everything is fine|all clear)$/i.test(firstAnswer)) {
+      const facts = buildNoActionFacts();
+      const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
+      const decision = {
+        urgency: "no_action" as const,
+        primaryAction: "no_action_needed" as const,
+        reasonCodes: ["PATH_B_NO_CURRENT_NEEDS_CONFIRMED"],
+        approvedExplanationFacts: ["The customer explicitly confirmed no current household concern."],
+        needsClarification: false,
+        serviceBriefEligible: false,
+        urbanCompanyCtaEligible: false,
+      };
+      return {
+        facts,
+        clarification: { question: null, questionCount: 1, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: true },
+        safety,
+        decision,
+        explanation: buildApprovedTemplateExplanation({ facts, decision, safety, fallbackReason: "not_applicable" }),
+        meta: { model: "deterministic_path_b_no_action", attemptCount: 0 },
+      };
+    }
+    const category = selectPathBCandidate(firstAnswer);
+    if (!category) {
+      const facts = buildNoActionFacts();
+      const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
+      const decision = evaluateDecision({ facts, safety, anchorContext: input.anchorContext, clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS });
+      return {
+        facts,
+        clarification: { question: buildPathBCategoryQuestion(), questionCount: 1, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
+        safety,
+        decision,
+        explanation: null,
+        meta: { model: "deterministic_path_b_candidates", attemptCount: 0 },
+      };
+    }
+    const facts = factsForPathBCandidate(category);
+    const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
+    const decision = evaluateDecision({ facts, safety, anchorContext: input.anchorContext, clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS });
+    return {
+      facts,
+      clarification: { question: buildPathBConcernQuestion(category), questionCount: 1, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
+      safety,
+      decision,
+      explanation: null,
+      meta: { model: "deterministic_path_b_candidates", attemptCount: 0 },
+    };
+  }
+
+  // Once a Path B category has been explicitly selected, lock extraction to that candidate.
+  const pathBCandidate = input.entryPath === "not_sure"
+    ? input.clarificationHistory.map((turn) => selectPathBCandidate(turn.answer)).find((value) => value !== null) ?? null
+    : null;
+
   // 2. LLM structured fact extraction + Zod validation/normalization
   const extraction = await extractWithGroq(input);
+  if (pathBCandidate && extraction.facts.category !== pathBCandidate) {
+    // Keep the customer's deterministic candidate; do not let the model switch categories.
+    extraction.facts = {
+      ...extraction.facts,
+      category: pathBCandidate,
+      symptom: "unknown",
+      missingInformation: ["specific_symptom"],
+      confidence: "medium",
+    } as ExtractedFacts;
+  }
 
   // 3. Combined raw-text + extracted-facts safety check (Section 8 & A4)
   const safety = evaluateSafety({
