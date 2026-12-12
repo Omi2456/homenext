@@ -140,13 +140,6 @@ export function buildApprovedTemplateExplanation(params: {
         "Immediate professional intervention is not justified while symptoms remain mild and recent.";
       whatToObserve = kb.monitoringGuidance;
       break;
-    case "no_action_needed":
-      whyThisStep =
-        "Based on the details provided, no immediate service action is needed right now.";
-      whyNotAlternatives =
-        "Scheduling work without a clear ongoing issue would be unnecessary.";
-      whatToObserve = kb.monitoringGuidance;
-      break;
     case "society_or_landlord":
       whyThisStep =
         kb.alternativeActions.societyOrLandlord ??
@@ -242,25 +235,6 @@ export async function generateExplanation(params: {
       safety,
       fallbackReason: "safety_bypass",
     });
-  }
-
-  // Safety states must never be answered by a generative model.
-  if (safetyStatus === "emergency") {
-    return {
-      answer: "Stay away from the affected appliance and area. Do not attempt repairs. Switch off power only if the main switch is dry, unobstructed, and safe to reach. If there is immediate danger, leave the area and contact local emergency services or your utility provider from a safe location. HomeNext cannot verify local emergency contact details.",
-      source: "template_fallback",
-      fallbackReason: "safety_bypass",
-      postCheckPassed: true,
-    };
-  }
-
-  if (safetyStatus === "ambiguous") {
-    return {
-      answer: "A possible safety warning sign has not yet been ruled out. Stay away from the affected area and do not attempt repairs or ordinary checks. Please answer the safety confirmation question. If there is immediate danger, move to safety and contact local emergency services or your utility provider from a safe location.",
-      source: "template_fallback",
-      fallbackReason: "safety_bypass",
-      postCheckPassed: true,
-    };
   }
 
   const apiKey = process.env.GROQ_API_KEY?.trim();
@@ -446,6 +420,26 @@ export async function generateFollowUpAnswer(params: {
   question: string;
 }): Promise<FollowUpAnswerResult> {
   const { facts, decision, safetyStatus, question } = params;
+
+  // Safety states must never be answered by a generative model.
+  if (safetyStatus === "emergency") {
+    return {
+      answer: "Stay away from the affected appliance and area. Do not attempt repairs. Switch off power only if the main switch is dry, unobstructed, and safe to reach. If there is immediate danger, leave the area and contact local emergency services or your utility provider from a safe location. HomeNext cannot verify local emergency contact details.",
+      source: "template_fallback",
+      fallbackReason: "safety_bypass",
+      postCheckPassed: true,
+    };
+  }
+
+  if (safetyStatus === "ambiguous") {
+    return {
+      answer: "A possible safety warning sign has not yet been ruled out. Stay away from the affected area and do not attempt repairs or ordinary checks. Please answer the safety confirmation question. If there is immediate danger, move to safety and contact local emergency services or your utility provider from a safe location.",
+      source: "template_fallback",
+      fallbackReason: "safety_bypass",
+      postCheckPassed: true,
+    };
+  }
+
   const kb = getKnowledgeBaseEntry(facts.category);
 
   const fallback = (
