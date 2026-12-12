@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { AnchorContext, EntryPath } from "@/types/anchor";
 import { saveHomeNeed } from "@/components/MyHomePanel";
+import { getKnowledgeBaseEntry } from "@/lib/knowledgeBase";
 import type {
   FollowUpAnswerResult,
   PrimaryAction,
@@ -97,6 +98,8 @@ export function DiscoveryScreen({
   const [followUpResult, setFollowUpResult] = useState<FollowUpAnswerResult | null>(null);
   const [followUpLoading, setFollowUpLoading] = useState(false);
   const [followUpError, setFollowUpError] = useState<string | null>(null);
+  const [briefCopied, setBriefCopied] = useState(false);
+  const [briefCopyError, setBriefCopyError] = useState(false);
 
   const inFlightRef = useRef(false);
   const lastPayloadRef = useRef<{
@@ -176,6 +179,7 @@ export function DiscoveryScreen({
 
       setClarificationHistory(nextHistory);
       setResult(body);
+      recordLocalEvent("assessment_completed");
       setSavedToMyHome(false);
       setSaveToMyHomeError(false);
       setCustomAnswer("");
@@ -277,6 +281,36 @@ export function DiscoveryScreen({
   };
 
   const contextItems = buildContextSummary(anchorContext);
+  const canShowProfessionalActions =
+    result?.decision?.primaryAction === "professional" &&
+    result.decision.serviceBriefEligible &&
+    result.decision.urbanCompanyCtaEligible;
+  const serviceBrief = result?.decision?.serviceBriefEligible && result.explanation
+    ? [
+        "HOMENEXT — SERVICE BRIEF",
+        `Possible category: ${getKnowledgeBaseEntry(result.facts.category).displayName}`,
+        `Customer-described concern: ${description.trim() || "Not provided"}`,
+        `Observed symptom: ${formatToken(result.facts.symptom)}`,
+        `Duration: ${formatToken(result.facts.duration)}`,
+        `Severity: ${formatToken(result.facts.severity)}`,
+        `Relevant observations: ${result.facts.relevantContext.join("; ") || "None recorded"}`,
+        `Clarification answers: ${clarificationHistory.map((turn) => turn.question + " — " + turn.answer).join("; ") || "None"}`,
+        `Suggested next step: ${ACTION_LABELS[result.decision.primaryAction]}`,
+        `Questions to ask the provider: ${result.explanation.questionsForProvider.join("; ") || "Ask what inspection is needed, what work is included, and whether any parts are required."}`,
+        `Limitations: ${result.explanation.cannotDetermineRemotely.join("; ") || "The cause and exact scope cannot be confirmed remotely."}`,
+        "This brief is customer-prepared. HomeNext has not booked or contacted a provider."
+      ].join("\n")
+    : "";
+  const recordLocalEvent = (eventName: string) => {
+    try {
+      const key = "homenext.events.v1";
+      const current = JSON.parse(window.localStorage.getItem(key) || "{}") as Record<string, number>;
+      current[eventName] = (Number(current[eventName]) || 0) + 1;
+      window.localStorage.setItem(key, JSON.stringify(current));
+    } catch {
+      // Analytics are optional; never block the customer journey if storage is unavailable.
+    }
+  };
 
   return (
     <div className="space-y-6" data-testid="discovery-screen">
@@ -653,6 +687,49 @@ export function DiscoveryScreen({
                   {savedToMyHome ? "Saved to My Home" : "Save to My Home"}
                 </button>
                 {saveToMyHomeError && <p role="alert" className="w-full text-xs text-red-700">Browser storage is unavailable. You can still use this recommendation, but it could not be saved.</p>}
+              </div>
+            )}
+            {canShowProfessionalActions && (
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-4">
+                <a
+                  href="https://www.urbancompany.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => recordLocalEvent("urban_company_cta_clicked")}
+                  className="rounded-xl bg-[#2F5BEA] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2549C2]"
+                >
+                  Explore on Urban Company
+                </a>
+                <p className="text-xs text-[#5D6472]">Opens the Urban Company homepage. No booking is made by HomeNext.</p>
+              </div>
+            )}
+            {result.decision.serviceBriefEligible && serviceBrief && (
+              <div className="mt-4 rounded-xl border border-[#DADDD5] bg-[#F6F7F4] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-[#14171F]">Your service brief</p>
+                    <p className="text-xs text-[#5D6472]">A provider-neutral summary you can copy and share yourself.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(serviceBrief);
+                        setBriefCopied(true);
+                        setBriefCopyError(false);
+                        recordLocalEvent("service_brief_copied");
+                      } catch {
+                        setBriefCopied(false);
+                        setBriefCopyError(true);
+                      }
+                    }}
+                    className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-2 text-xs font-semibold text-[#2F5BEA]"
+                  >
+                    {briefCopied ? "Copied" : "Copy service brief"}
+                  </button>
+                </div>
+                {briefCopyError && <p role="alert" className="mt-2 text-xs text-red-700">Clipboard access was unavailable. You can select and copy the brief below.</p>}
+                <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap rounded-lg border border-[#DADDD5] bg-white p-3 text-xs leading-relaxed text-[#5D6472]">{serviceBrief}</pre>
               </div>
             )}
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#14171F]">
