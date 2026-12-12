@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AboutPrivacyModal } from "@/components/AboutPrivacyModal";
 import { DiscoveryScreen } from "@/components/DiscoveryScreen";
 import { MyHomePanel } from "@/components/MyHomePanel";
+import { recordLocalEvent } from "@/lib/localEvents";
 import {
   MONTH_NAMES,
   getTodayLocalCalendarDate,
@@ -101,6 +102,10 @@ function getHomeTypeLabel(homeType?: HomeType): string {
 }
 
 export function AnchorScreen() {
+  useEffect(() => {
+    recordLocalEvent("session_started");
+  }, []);
+
   const [aboutOpen, setAboutOpen] = useState(false);
   const [myHomeOpen, setMyHomeOpen] = useState(false);
 
@@ -271,6 +276,7 @@ export function AnchorScreen() {
       return;
     }
     setSelectedEntryPath(path);
+    recordLocalEvent(context.skipped ? "anchor_skipped" : "anchor_completed");
     setStep("discovery");
   };
 
