@@ -103,6 +103,37 @@ function pickFallbackKbQuestion(
   };
 }
 
+function hasExplicitNoHouseholdNeeds(input: ExtractRequestInput): boolean {
+  if (input.entryPath !== "not_sure" || input.clarificationHistory.length === 0) {
+    return false;
+  }
+
+  const lastTurn = input.clarificationHistory[input.clarificationHistory.length - 1];
+  const question = lastTurn.question.toLowerCase();
+  const answer = lastTurn.answer.trim().toLowerCase().replace(/[.!?]+$/g, "");
+
+  const isBroadHouseholdQuestion =
+    /other household systems|anything else|anything at home|household needs|home needs|any concerns/.test(question);
+  const isExplicitNegative =
+    /^(?:no[, ]*)?(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues|no concerns|it's fine|its fine|all clear)$/.test(answer) ||
+    /^no[, ]+(?:everything is fine|everything(?:'s| is) okay|all (?:fine|good)|nothing(?: needs attention)?|no issues|no concerns|it's fine|its fine)$/.test(answer);
+
+  return isBroadHouseholdQuestion && isExplicitNegative;
+}
+
+function buildNoActionFacts(): ExtractedFacts {
+  return {
+    category: "unknown",
+    symptom: "unknown",
+    duration: "unknown",
+    severity: "unknown",
+    warningSigns: ["none_reported"],
+    relevantContext: ["Customer confirmed no current household concerns."],
+    missingInformation: [],
+    confidence: "high",
+  };
+}
+
 export async function runAssessmentPipeline(
   input: ExtractRequestInput
 ): Promise<ExtractSuccessResponse> {
@@ -156,29 +187,50 @@ export async function runAssessmentPipeline(
   const safety = evaluateSafety({
     description: input.description,
     clarificationHistory: input.clarificationHistory,
-    facts: extraction.facts,
+    facts: finalFacts,
   });
 
+  // Path B: an explicit negative answer to the broad household check-in is a valid outcome.
+  // Safety always takes precedence; no-action is only applied when safety is clear.
+  const noHouseholdNeedsConfirmed =
+    safety.status === "clear" && hasExplicitNoHouseholdNeeds(input);
+  const finalFacts = noHouseholdNeedsConfirmed
+    ? buildNoActionFacts()
+    : extraction.facts;
+
   // 4. Deterministic TypeScript decision engine (excludes relevantContext)
-  const decision = evaluateDecision({
-    facts: extraction.facts,
-    safety,
-    anchorContext: input.anchorContext,
-    clarificationCount,
-    maxQuestions: MAX_CLARIFICATION_QUESTIONS,
-  });
+  const decision = noHouseholdNeedsConfirmed
+    ? {
+        urgency: "no_action" as const,
+        primaryAction: "no_action_needed" as const,
+        reasonCodes: ["PATH_B_NO_CURRENT_NEEDS_CONFIRMED"],
+        approvedExplanationFacts: [
+          "The customer explicitly confirmed that no household system needs attention right now.",
+          "No service recommendation is appropriate without a current concern.",
+        ],
+        needsClarification: false,
+        serviceBriefEligible: false,
+        urbanCompanyCtaEligible: false,
+      }
+    : evaluateDecision({
+        facts: finalFacts,
+        safety,
+        anchorContext: input.anchorContext,
+        clarificationCount,
+        maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+      });
 
   // 5. Safety emergency override if extracted facts revealed a hazard
   if (safety.status === "emergency") {
     const explanation = buildApprovedTemplateExplanation({
-      facts: extraction.facts,
+      facts: finalFacts,
       decision,
       safety,
       fallbackReason: "safety_bypass",
       model: extraction.meta.model,
     });
     return {
-      facts: extraction.facts,
+      facts: finalFacts,
       clarification: {
         question: null,
         questionCount: clarificationCount,
@@ -201,7 +253,7 @@ export async function runAssessmentPipeline(
     const explanation =
       question === null
         ? buildApprovedTemplateExplanation({
-            facts: extraction.facts,
+            facts: finalFacts,
             decision,
             safety,
             fallbackReason: "safety_bypass",
@@ -210,7 +262,7 @@ export async function runAssessmentPipeline(
         : null;
 
     return {
-      facts: extraction.facts,
+      facts: finalFacts,
       clarification: {
         question,
         questionCount: clarificationCount,
@@ -232,7 +284,7 @@ export async function runAssessmentPipeline(
 
     if (nextQuestion) {
       return {
-        facts: extraction.facts,
+        facts: finalFacts,
         clarification: {
           question: nextQuestion,
           questionCount: clarificationCount,
@@ -249,13 +301,13 @@ export async function runAssessmentPipeline(
 
   // 8. Final decision ready -> LLM explanation with safety & claims post-check + template fallback
   const explanation = await generateExplanation({
-    facts: extraction.facts,
+    facts: finalFacts,
     decision,
     safety,
   });
 
   return {
-    facts: extraction.facts,
+    facts: finalFacts,
     clarification: {
       question: null,
       questionCount: clarificationCount,
