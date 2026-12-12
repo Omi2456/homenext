@@ -31,6 +31,10 @@ The implemented architecture is intentionally a constrained AI workflow rather t
 
 ## 3. Implemented product surface
 
+**Category coverage:** HomeNext is not an AC-only product. Its extraction taxonomy covers AC, plumbing, electrical, washing machines, refrigerators, cleaning, painting, waterproofing, pest control, chimney, carpentry and water purifiers, plus a conservative unsupported/other path. Decision logic includes dedicated AC, plumbing and electrical rules, category-aware rules for washing machines, refrigerators, cleaning and basic household maintenance, and a conservative fallback for unsupported cases. The depth of guidance is not identical across categories; the UI and explanation must not imply that every category has the same level of validated troubleshooting.
+
+**Visual direction:** The interface uses a clean, white-surface and neutral-background layout with a restrained green primary accent inspired by Urban Company’s visual language. This is a design reference only, not an official Urban Company product or brand affiliation.
+
 - Anchor context: previous service category, exact/approximate/unknown date choices, optional home ownership and home type, date validation, and independent-prototype disclaimer.
 - Path A: natural-language issue description, examples, clarification flow, free-text/chip answers, loading/error/retry handling.
 - Path B: deterministic check-in, fixed candidate categories, category-specific concern questions, and explicit no-current-need outcomes.
@@ -69,13 +73,13 @@ Node emitted an experimental type-stripping warning and a module-type warning du
 | Evaluation dimension | Evidence status |
 |---|---|
 | Safety regression | Offline suite executed: 39/39 passed |
-| Deterministic decision accuracy on fixed facts | Offline suite executed: 31/31 passed |
+| Deterministic decision accuracy on fixed facts | Offline suite previously executed: 31/31 passed; expanded category cases added and require a fresh run |
 | Decision repeatability on identical canonical facts | Executed: passed |
 | Live extraction schema validity | Not yet measured as a representative evaluation set |
 | Extraction consistency across paraphrases | Not yet measured |
 | Semantic consistency across paraphrases | Not yet measured |
 | Context sensitivity across anchor/home context | Partially represented in decision cases; not a full AI pipeline metric |
-| Path B candidate routing and no-action | Implemented in pipeline; dedicated Path B evaluation suite still required |
+| Path B candidate routing and no-action | Dedicated deterministic suite added; fresh local execution still required |
 | Multi-candidate Path B output (0–3 needs) | Not yet evidenced; current interaction routes one selected category/concern at a time |
 | LLM explanation quality and groundedness | Not yet measured as a representative evaluation set |
 | Explanation post-check and fallback rate | Code path exists; aggregate evaluation rate not yet measured |
@@ -135,7 +139,7 @@ Do not say:
 
 ## 10. Next actions in order
 
-1. Fix any Path B fact-defaults that infer duration/severity not supplied by the customer.
+1. Re-run the expanded decision suite and Path B suite; confirm unknown duration/severity stays unknown unless the customer states it.
 2. Add deterministic Path B evaluation cases, including at least two no-action cases and candidate/category locking.
 3. Add or verify an aggregate local event view/export without storing personal text.
 4. Deploy a preview from `fix/path-b-no-action-and-safety`, configure `GROQ_API_KEY` privately in Vercel, and run the manual smoke tests.
