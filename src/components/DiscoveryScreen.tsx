@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { AnchorContext, EntryPath } from "@/types/anchor";
+import { saveHomeNeed } from "@/components/MyHomePanel";
 import type {
   FollowUpAnswerResult,
   PrimaryAction,
@@ -86,6 +87,7 @@ export function DiscoveryScreen({
   const [clarificationHistory, setClarificationHistory] = useState<ClarificationTurn[]>([]);
   const [customAnswer, setCustomAnswer] = useState("");
   const [result, setResult] = useState<ExtractSuccessResponse | null>(null);
+  const [savedToMyHome, setSavedToMyHome] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [canRetry, setCanRetry] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -173,6 +175,7 @@ export function DiscoveryScreen({
 
       setClarificationHistory(nextHistory);
       setResult(body);
+      setSavedToMyHome(false);
       setCustomAnswer("");
       setFollowUpQuestion("");
       setFollowUpResult(null);
@@ -625,6 +628,29 @@ export function DiscoveryScreen({
               </span>
             </div>
 
+            {result.decision.primaryAction !== "no_action_needed" && result.decision.primaryAction !== "emergency_guidance" && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F6F7F4] p-3">
+                <div>
+                  <p className="text-sm font-medium text-[#14171F]">Keep track of this at home</p>
+                  <p className="text-xs text-[#5D6472]">Save this next step to your device-local My Home list.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const saved = saveHomeNeed({
+                      title: result.explanation?.summary ?? ACTION_LABELS[result.decision!.primaryAction],
+                      category: formatToken(result.facts.category),
+                      nextStep: ACTION_LABELS[result.decision!.primaryAction],
+                    });
+                    setSavedToMyHome(saved);
+                  }}
+                  disabled={savedToMyHome}
+                  className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-2 text-xs font-semibold text-[#2F5BEA] disabled:opacity-60"
+                >
+                  {savedToMyHome ? "Saved to My Home" : "Save to My Home"}
+                </button>
+              </div>
+            )}
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-[#14171F]">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-[#5D6472]">
