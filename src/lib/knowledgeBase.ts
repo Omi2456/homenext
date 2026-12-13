@@ -273,27 +273,160 @@ const ELECTRICAL_KB: KnowledgeBaseEntry = {
   ],
 };
 
+type GeneralGuidance = Pick<KnowledgeBaseEntry,
+  "recognizedSymptoms" | "relevantClarificationQuestions" | "safeBasicChecks" |
+  "monitoringGuidance" | "professionalServiceConditions" | "limitationsAndUnsupportedClaims"
+>;
+
+const CATEGORY_GUIDANCE: Partial<Record<ExtractionCategory, GeneralGuidance>> = {
+  washing_machine: {
+    recognizedSymptoms: {
+      not_draining: { label: "Not draining", nonDiagnosticPossibilities: ["A blocked filter or drain hose, or a pump-related fault; the cause cannot be confirmed remotely."] },
+      not_spinning: { label: "Not spinning", nonDiagnosticPossibilities: ["Load imbalance, door-lock issue, or a mechanical/electrical fault."] },
+      water_leak: { label: "Water leak", nonDiagnosticPossibilities: ["A hose connection, door seal, or internal water path may need inspection."] },
+      excessive_vibration_or_noise: { label: "Excessive vibration or noise", nonDiagnosticPossibilities: ["Load imbalance, uneven flooring, or a worn component."] },
+      not_turning_on: { label: "Not turning on", nonDiagnosticPossibilities: ["Power supply, door interlock, or an internal fault."] },
+      door_lock_issue: { label: "Door lock issue", nonDiagnosticPossibilities: ["Door alignment or an interlock mechanism issue."] },
+      not_filling_water: { label: "Not filling with water", nonDiagnosticPossibilities: ["Water supply, inlet hose, or inlet valve issue."] },
+      bad_smell: { label: "Unusual odour", nonDiagnosticPossibilities: ["Moisture or residue inside the drum or detergent drawer."] },
+    },
+    relevantClarificationQuestions: [
+      { id: "washer_duration", question: "How long has the washing-machine issue been happening?", answerChips: ["Started today", "A few days", "More than a week", "I'm not sure"] },
+      { id: "washer_impact", question: "How much is it affecting normal use?", answerChips: ["Still usable", "A wash cycle cannot finish", "Water is leaking", "I'm not sure"] },
+    ],
+    safeBasicChecks: ["Check that the load is not visibly unbalanced and the machine is on a stable surface.", "Check the external water tap and power connection only if the area is dry and safe.", "Do not open panels or reach into a powered machine."],
+    monitoringGuidance: ["A mild, one-off vibration after an uneven load can be observed after redistributing the load, if safe."],
+    professionalServiceConditions: ["Water leakage, repeated failure to drain or spin, or a persistent fault after basic external checks."],
+    limitationsAndUnsupportedClaims: ["Internal pump, motor, wiring, and control-board condition cannot be confirmed remotely."],
+  },
+  refrigerator: {
+    recognizedSymptoms: {
+      not_cooling: { label: "Not cooling", nonDiagnosticPossibilities: ["Door-seal, airflow, thermostat-setting, or refrigeration-system issue."] },
+      fridge_warm_freezer_ok: { label: "Fridge warm while freezer works", nonDiagnosticPossibilities: ["Airflow or damper-related issue may be involved."] },
+      freezer_too_cold_or_frost: { label: "Excess frost or freezer temperature concern", nonDiagnosticPossibilities: ["Door seal, defrost, or airflow issue."] },
+      water_leak: { label: "Water leak", nonDiagnosticPossibilities: ["Drain path, tray, or water connection may need inspection."] },
+      noisy: { label: "Unusual noise", nonDiagnosticPossibilities: ["Fan vibration, levelling, or compressor-related noise."] },
+      not_turning_on: { label: "Not turning on", nonDiagnosticPossibilities: ["Power supply or internal electrical fault."] },
+      bad_smell: { label: "Unusual odour", nonDiagnosticPossibilities: ["Spillage, spoiled food, or drainage/cleanliness issue."] },
+      door_seal_issue: { label: "Door seal concern", nonDiagnosticPossibilities: ["Door alignment or gasket wear."] },
+    },
+    relevantClarificationQuestions: [
+      { id: "fridge_duration", question: "How long has the cooling or refrigerator issue been present?", answerChips: ["Started today", "A few days", "More than a week", "I'm not sure"] },
+      { id: "fridge_impact", question: "What best describes the current impact?", answerChips: ["Slight change, food still cold", "Food is becoming warm", "Unit is completely off", "I'm not sure"] },
+    ],
+    safeBasicChecks: ["Check the temperature setting and whether the door closes fully.", "Make sure external air vents are not blocked by items.", "Avoid opening electrical or sealed refrigeration panels."],
+    monitoringGuidance: ["If a door was left ajar briefly and cooling has returned, observe the temperature; move perishable food to safe cold storage if it may have warmed."],
+    professionalServiceConditions: ["Persistent loss of cooling, repeated power failure, water leakage, or unusual mechanical noise."],
+    limitationsAndUnsupportedClaims: ["Refrigerant charge, compressor condition, and internal electrical faults cannot be assessed remotely."],
+  },
+  cleaning: {
+    recognizedSymptoms: {
+      bathroom_deep_clean: { label: "Bathroom deep cleaning", nonDiagnosticPossibilities: ["A customer-selected cleaning scope, not a fault diagnosis."] },
+      kitchen_grease_buildup: { label: "Kitchen grease buildup", nonDiagnosticPossibilities: ["A cleaning requirement whose scope depends on surfaces and buildup."] },
+      stain_or_scale_removal: { label: "Stain or scale removal", nonDiagnosticPossibilities: ["Surface material and stain type affect suitable cleaning methods."] },
+      odor_or_hygiene_concern: { label: "Odour or hygiene concern", nonDiagnosticPossibilities: ["The source may require a separate assessment; do not mask unknown hazards with chemicals."] },
+      general_upkeep: { label: "General upkeep", nonDiagnosticPossibilities: ["A planned household cleaning task."] },
+      post_renovation_dust: { label: "Post-renovation dust", nonDiagnosticPossibilities: ["A cleaning scope that may require specialist equipment and surface-specific care."] },
+    },
+    relevantClarificationQuestions: [
+      { id: "cleaning_area", question: "Which area needs attention?", answerChips: ["Bathroom", "Kitchen", "Whole home", "Post-renovation cleanup"] },
+      { id: "cleaning_scope", question: "What is the main cleaning requirement?", answerChips: ["Grease or scale buildup", "Stains", "Dust and debris", "General upkeep"] },
+    ],
+    safeBasicChecks: ["Identify the rooms and surfaces involved before choosing a cleaning method.", "Do not mix cleaning chemicals; follow product labels and ventilate the area."],
+    monitoringGuidance: ["Routine cleaning can be planned around household use; no service is needed if there is no current cleaning requirement."],
+    professionalServiceConditions: ["A customer-selected deep-cleaning, post-renovation, or difficult-to-remove buildup scope."],
+    limitationsAndUnsupportedClaims: ["The correct chemical, time, and effort depend on surface material and cannot be guaranteed from a short description."],
+  },
+  painting: {
+    recognizedSymptoms: { surface_damage_or_peeling: { label: "Peeling or damaged paint", nonDiagnosticPossibilities: ["Surface preparation, age, moisture, or adhesion may be factors; the cause is not diagnosed remotely."] }, inspection_requested: { label: "Painting inspection requested", nonDiagnosticPossibilities: ["A planned scope assessment."] } },
+    relevantClarificationQuestions: [
+      { id: "paint_area", question: "Which area needs painting attention?", answerChips: ["One wall", "One room", "Multiple rooms", "Exterior surface"] },
+      { id: "paint_condition", question: "What do you see on the surface?", answerChips: ["Peeling or flaking", "Cracks", "Faded colour", "Fresh painting planned"] },
+    ],
+    safeBasicChecks: ["Note the affected area and take a photo from a safe position.", "Do not sand or scrape surfaces that may contain hazardous material or active dampness."],
+    monitoringGuidance: ["Minor cosmetic fading can be planned at a convenient time if there is no active moisture or surface deterioration."],
+    professionalServiceConditions: ["Peeling, cracking across a larger area, or a planned repainting requirement."],
+    limitationsAndUnsupportedClaims: ["The cause of peeling or cracking needs on-site assessment; do not assume it is only a paint issue."],
+  },
+  waterproofing: {
+    recognizedSymptoms: { dampness_or_seepage: { label: "Damp patch or seepage", nonDiagnosticPossibilities: ["Several sources may cause moisture; the source cannot be identified remotely."] }, inspection_requested: { label: "Moisture inspection requested", nonDiagnosticPossibilities: ["A planned on-site assessment."] } },
+    relevantClarificationQuestions: [
+      { id: "damp_location", question: "Where is the dampness visible?", answerChips: ["Ceiling", "External wall", "Bathroom or kitchen wall", "Near a window"] },
+      { id: "damp_timing", question: "When do you notice it most?", answerChips: ["After rain", "After using water", "Always present", "I'm not sure"] },
+    ],
+    safeBasicChecks: ["Keep people away from any visibly sagging or damaged ceiling area.", "Keep water away from electrical fittings and do not open walls or ceilings."],
+    monitoringGuidance: ["Photograph the affected area and note whether it changes after rain or water use; do not treat the observation as a diagnosis."],
+    professionalServiceConditions: ["Recurring dampness, visible seepage, spreading patches, or damaged plaster that needs on-site assessment."],
+    limitationsAndUnsupportedClaims: ["HomeNext cannot diagnose the source of dampness or determine the correct waterproofing treatment remotely."],
+  },
+  pest_control: {
+    recognizedSymptoms: { pest_sighting: { label: "Pest sighting", nonDiagnosticPossibilities: ["Species and extent need identification before selecting treatment."] }, inspection_requested: { label: "Pest inspection requested", nonDiagnosticPossibilities: ["A preventive or identification visit."] } },
+    relevantClarificationQuestions: [
+      { id: "pest_type", question: "What have you noticed?", answerChips: ["Cockroaches or insects", "Ants", "Termites or wood dust", "Rodents", "Not sure"] },
+      { id: "pest_frequency", question: "How often are they appearing?", answerChips: ["Once", "Occasionally", "Repeatedly", "I'm not sure"] },
+    ],
+    safeBasicChecks: ["Keep food sealed and note where and when pests are seen.", "Keep children and pets away from pest products; do not apply chemicals without following the label."],
+    monitoringGuidance: ["A single unidentified sighting can be documented while checking for repeated activity; avoid unlabelled chemical treatments."],
+    professionalServiceConditions: ["Repeated sightings, suspected termites, or activity that affects food-storage or living areas."],
+    limitationsAndUnsupportedClaims: ["Species, infestation extent, and safe treatment cannot be confirmed from a brief description."],
+  },
+  chimney: {
+    recognizedSymptoms: { suction_or_grease_issue: { label: "Reduced suction or grease buildup", nonDiagnosticPossibilities: ["Filter loading, duct obstruction, or motor/fan issue may be involved."] }, inspection_requested: { label: "Chimney cleaning requested", nonDiagnosticPossibilities: ["A planned cleaning and scope check."] } },
+    relevantClarificationQuestions: [
+      { id: "chimney_symptom", question: "What is the main chimney concern?", answerChips: ["Reduced suction", "Visible grease", "Unusual noise", "Routine cleaning"] },
+      { id: "chimney_duration", question: "How long has this been happening?", answerChips: ["Started recently", "A few weeks", "Several months", "I'm not sure"] },
+    ],
+    safeBasicChecks: ["Use only the manufacturer's user-level cleaning instructions for accessible filters after switching the unit off and allowing it to cool.", "Do not open electrical or motor housings."],
+    monitoringGuidance: ["A planned filter-cleaning reminder may be sufficient when performance is normal and there is no smoke or electrical warning sign."],
+    professionalServiceConditions: ["Persistent low suction, heavy grease buildup, or unusual mechanical noise."],
+    limitationsAndUnsupportedClaims: ["Duct condition, motor performance, and installation cannot be verified remotely."],
+  },
+  carpentry: {
+    recognizedSymptoms: { broken_or_loose_fitting: { label: "Loose or broken fitting", nonDiagnosticPossibilities: ["Fastener wear, material damage, or alignment may be involved."] }, inspection_requested: { label: "Carpentry inspection requested", nonDiagnosticPossibilities: ["A planned repair scope assessment."] } },
+    relevantClarificationQuestions: [
+      { id: "carpentry_item", question: "Which item needs attention?", answerChips: ["Door or drawer", "Hinge or handle", "Bed or furniture", "Shelf or cabinet"] },
+      { id: "carpentry_condition", question: "What is happening?", answerChips: ["Loose fitting", "Broken part", "Misalignment", "Not sure"] },
+    ],
+    safeBasicChecks: ["Avoid using furniture or fittings that appear unstable or could fall.", "Do not attempt repairs on heavy wall-mounted items without confirming safe support."],
+    monitoringGuidance: ["A cosmetic issue that does not affect stability can be planned; stop using any unstable item."],
+    professionalServiceConditions: ["Loose wall-mounted fittings, broken furniture joints, or doors/drawers that cannot be used safely."],
+    limitationsAndUnsupportedClaims: ["Wall substrate, concealed supports, and load capacity require on-site inspection."],
+  },
+  water_purifier: {
+    recognizedSymptoms: { filter_or_water_taste_issue: { label: "Water taste, flow, or filter concern", nonDiagnosticPossibilities: ["Filter life, inlet supply, or device maintenance may be involved."] }, inspection_requested: { label: "Purifier service requested", nonDiagnosticPossibilities: ["A planned maintenance check."] } },
+    relevantClarificationQuestions: [
+      { id: "purifier_symptom", question: "What have you noticed?", answerChips: ["Changed taste or odour", "Low water flow", "Indicator or filter alert", "Leakage"] },
+      { id: "purifier_timing", question: "When was it last serviced or filter changed?", answerChips: ["Within 6 months", "6–12 months ago", "More than a year", "I don't know"] },
+    ],
+    safeBasicChecks: ["Check the external water supply and user-facing filter indicator if available.", "If water quality is in doubt, use a known safe alternative water source until the unit is checked."],
+    monitoringGuidance: ["A reminder based on the manufacturer's stated filter interval may help when there are no quality or leakage concerns."],
+    professionalServiceConditions: ["Persistent flow or taste changes, leakage, or a service/filter alert that requires replacement."],
+    limitationsAndUnsupportedClaims: ["Water safety, filter performance, and contaminant removal cannot be verified remotely."],
+  },
+};
+
 function buildGeneralKb(
   category: ExtractionCategory,
   displayName: string,
   urbanCompanySupported: boolean
 ): KnowledgeBaseEntry {
+  const specific = CATEGORY_GUIDANCE[category];
   return {
     category,
     displayName,
     urbanCompanySupported,
     source: KB_SOURCE,
     lastReviewed: KB_REVIEWED,
-    recognizedSymptoms: {},
-    relevantClarificationQuestions: [],
+    recognizedSymptoms: specific?.recognizedSymptoms ?? {},
+    relevantClarificationQuestions: specific?.relevantClarificationQuestions ?? [],
     warningSigns: ["burning_smell", "sparks", "smoke", "fire", "gas_smell", "water_near_electrical", "electric_shock"],
-    safeBasicChecks: [
+    safeBasicChecks: specific?.safeBasicChecks ?? [
       "Keep the surrounding area clear and avoid opening sealed panels or electrical parts.",
     ],
-    monitoringGuidance: [
+    monitoringGuidance: specific?.monitoringGuidance ?? [
       "For mild, recent issues with no warning signs, observe briefly before deciding on a booking.",
     ],
-    professionalServiceConditions: [
+    professionalServiceConditions: specific?.professionalServiceConditions ?? [
       "Persistent functional issues, leaks, or recurring faults that do not resolve with basic observation.",
     ],
     alternativeActions: {
@@ -302,7 +435,7 @@ function buildGeneralKb(
       manufacturerService:
         "If an appliance is under manufacturer warranty, brand-authorized service may be most appropriate.",
     },
-    limitationsAndUnsupportedClaims: [
+    limitationsAndUnsupportedClaims: specific?.limitationsAndUnsupportedClaims ?? [
       "Remote guidance cannot replace an in-person inspection or guarantee exact repair scope, pricing, or availability.",
     ],
   };
