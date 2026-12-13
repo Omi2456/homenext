@@ -368,12 +368,22 @@ export async function generateExplanation(params: {
     const parsedJson = JSON.parse(stripJsonFences(rawContent)) as unknown;
     const validated = ExplanationContentSchema.safeParse(parsedJson);
     if (!validated.success) {
+      // Log only structural validation metadata; never log model output or user content.
+      const schemaIssues = validated.error.issues.slice(0, 12).map((issue) => ({
+        path: issue.path.join("."),
+        code: issue.code,
+      }));
+      console.warn(JSON.stringify({
+        event: "explanation_schema_validation_failed",
+        model,
+        issues: schemaIssues,
+      }));
       return fallback({
         facts,
         decision,
         safety,
         fallbackReason: "post_check_failed",
-        postCheckViolations: ["invalid_explanation_schema"],
+        postCheckViolations: schemaIssues.map((issue) => `schema:${issue.path || "root"}:${issue.code}`),
         model,
       });
     }
