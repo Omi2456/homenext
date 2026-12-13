@@ -55,6 +55,11 @@ export function HouseholdContinuityHub({
   const [message, setMessage] = useState("");
   const [fineForNow, setFineForNow] = useState(false);
 
+  const notify = (text: string) => {
+    setMessage(text);
+    window.setTimeout(() => setMessage(""), 2800);
+  };
+
   const refresh = useCallback(() => setNeeds(readNeeds()), []);
 
   useEffect(() => {
@@ -87,7 +92,7 @@ export function HouseholdContinuityHub({
       revisitDate,
     });
     if (!saved) {
-      setMessage("This task could not be saved on this device. Please check browser storage settings.");
+      notify("Could not save this task. Please check browser storage settings.");
       return;
     }
     recordLocalEvent("need_saved");
@@ -95,7 +100,7 @@ export function HouseholdContinuityHub({
     setNextStep("");
     setReminder("15");
     setShowComposer(false);
-    setMessage("Added to My Home. You can update or remove it whenever you like.");
+    notify(reminder === "later" ? "🏡 Task added to My Home. You can set an alert whenever you are ready." : `🔔 In-app revisit alert created for ${reminder} days from now.`);
     refresh();
   };
 
@@ -111,15 +116,15 @@ export function HouseholdContinuityHub({
     try {
       await navigator.clipboard.writeText(brief);
       recordLocalEvent("service_brief_copied");
-      setMessage("Service brief copied. You can edit it before sharing.");
+      notify("📋 Service brief copied. You can edit it before sharing.");
     } catch {
-      setMessage("Clipboard access is unavailable in this browser. Open My Home to review the task details.");
+      notify("Clipboard unavailable. Open My Home to review the task details.");
     }
   };
 
   const markEverythingFine = () => {
     setFineForNow(true);
-    setMessage("All good. HomeNext won't create a task or suggest a service unless you choose to.");
+    notify("🌿 All good. No task or service has been created.");
     recordLocalEvent("ninety_day_checkin_completed");
   };
 
@@ -144,7 +149,7 @@ export function HouseholdContinuityHub({
           <h3 id="continuity-hub-title" className="mt-1 text-xl font-semibold text-[#14171F]">What would you like to take care of?</h3>
           <p className="mt-1 text-sm leading-6 text-[#5D6472]">Keep track of real household needs, pick them up when you're ready, and prepare the details before exploring a service.</p>
         </div>
-        <button type="button" onClick={onOpenMyHome} className="rounded-lg border border-[#DCE5FF] bg-[#F4F7FF] px-3 py-2 text-xs font-semibold text-[#2F5BEA]">Open My Home</button>
+        <button type="button" onClick={onOpenMyHome} className="rounded-lg border border-[#DCE5FF] bg-[#F4F7FF] px-3 py-2 text-xs font-semibold text-[#2F5BEA]">🏠 My Home · {needs.length} saved</button>
       </div>
 
       <div className="mt-5 rounded-xl border border-[#DCE5FF] bg-gradient-to-r from-[#F5F7FF] to-[#F0FBF7] p-4">
@@ -172,7 +177,7 @@ export function HouseholdContinuityHub({
           <span className="block">＋ I have a household task</span><span className="mt-1 block text-xs font-normal text-white/80">Save something you have in mind</span>
         </button>
         <button type="button" onClick={onOpenMyHome} className="hn-choice-card rounded-xl border border-[#E3E6EF] bg-[#F8FAFF] px-4 py-3 text-left text-sm font-semibold text-[#14171F]">
-          <span className="block">↗ Organise pending tasks</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">{openNeeds.length} open · {dueCount} due to revisit</span>
+          <span className="block">🗂️ Open My Home</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">View {openNeeds.length} open · {dueCount} alerts due</span>
         </button>
         <button type="button" onClick={markEverythingFine} className="rounded-xl border border-[#E3E6EF] bg-[#F8FAFF] px-4 py-3 text-left text-sm font-semibold text-[#14171F]">
           <span className="block">✓ Everything is fine</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">No task or service needed now</span>
@@ -236,7 +241,7 @@ export function HouseholdContinuityHub({
         </div>
       )}
 
-      {message && <p role="status" className="mt-3 rounded-lg bg-[#F0FBF7] px-3 py-2 text-xs leading-5 text-[#116B59]">{message}</p>}
+      {message && <p role="status" aria-live="polite" className="hn-toast-pop mt-3 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-3 py-3 text-xs font-semibold leading-5 text-[#116B59] shadow-sm">{message}</p>}
       {fineForNow && <p className="sr-only" aria-live="polite">No action selected. No task was created.</p>}
       <p className="mt-4 text-[11px] leading-5 text-[#7A8190]">Reminders are shown when you return to HomeNext on this device. They are not push notifications. Your task list stays in this browser and can be cleared in My Home.</p>
     </section>
