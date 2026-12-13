@@ -24,7 +24,7 @@ let extractionFacts = {
   missingInformation: [],
   confidence: "high",
 };
-let explanationMode: "safe" | "unsafe" = "safe";
+let explanationMode: "safe" | "unsafe" | "rate_limited" = "safe";
 let modelCalls = 0;
 const results: Array<{ name: string; passed: boolean }> = [];
 
@@ -43,6 +43,7 @@ globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
     }), { status: 200, headers: { "Content-Type": "application/json" } });
   }
   if (system.includes("explanation writer")) {
+    if (explanationMode === "rate_limited") return new Response("rate limited", { status: 429 });
     const summary = explanationMode === "unsafe"
       ? "Book a technician immediately because this issue is urgent."
       : "Your AC has a mild cooling change that started today.";
@@ -96,6 +97,19 @@ async function main() {
   assert.equal(rejectedExplanation.explanation?.postCheckPassed, true);
   results.push({ name: "Unsafe generated explanation: post-check rejects and template fallback is used", passed: true });
 
+  explanationMode = "rate_limited";
+  const rateLimited = await run();
+  assert.equal(rateLimited.explanation?.source, "template_fallback");
+  assert.equal(rateLimited.explanation?.fallbackReason, "rate_limited");
+  results.push({ name: "Groq explanation rate limit: approved template fallback", passed: true });
+
+  explanationMode = "safe";
+  const ambiguous = await run({ description: "My AC is not cooling and I am not sure if there is a burning smell." });
+  assert.equal(ambiguous.safety?.status, "ambiguous");
+  assert.ok(ambiguous.clarification.question);
+  assert.equal(ambiguous.decision?.urbanCompanyCtaEligible, false);
+  results.push({ name: "Ambiguous safety sign: confirmation question and no ordinary CTA", passed: true });
+
   const callsBeforeEmergency = modelCalls;
   const emergency = await run({ description: "My AC is not cooling and there are sparks from the plug." });
   assert.equal(emergency.safety?.status, "emergency");
@@ -104,10 +118,10 @@ async function main() {
   assert.equal(modelCalls, callsBeforeEmergency, "Raw-text emergency must bypass model calls.");
   results.push({ name: "Raw-text electrical hazard: emergency bypass without model call or UC CTA", passed: true });
 
-  const report = { suite: "HomeNext mocked end-to-end pipeline regression", generatedAt: new Date().toISOString(), mode: "mocked Groq responses; not live-provider accuracy", total: results.length, passed: results.length, failed: 0, scenarios: results, modelCalls };
+  const report = { suite: "HomeNext mocked end-to-end pipeline regression", generatedAt: new Date().toISOString(), mode: "mocked Groq responses; not live-provider accuracy", total: results.length, passed: results.filter((item) => item.passed).length, failed: results.filter((item) => !item.passed).length, scenarios: results, modelCalls };
   await mkdir(new URL("./reports/", import.meta.url), { recursive: true });
-  await writeFile(new URL("./reports/pipeline-latest.json", import.meta.url), JSON.stringify(report, null, 2) + "\\n");
-  console.log(`HomeNext mocked end-to-end pipeline evaluation: ${results.length}/${results.length} scenarios passed (mocked provider responses; not live-provider accuracy).`);
+  await writeFile(new URL("./reports/pipeline-latest.json", import.meta.url), JSON.stringify(report, null, 2) + "\n");
+  console.log(`HomeNext mocked end-to-end pipeline evaluation: ${results.filter((item) => item.passed).length}/${results.length} scenarios passed (mocked provider responses; not live-provider accuracy).`);
 }
 
 main().catch((error) => {
