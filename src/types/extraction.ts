@@ -202,8 +202,15 @@ export interface ClarificationTurn {
   answer: string;
 }
 
+export interface PathBNeedResult {
+  facts: ExtractedFacts;
+  decision: DecisionResult;
+  explanation: ExplanationResult | null;
+}
+
 export interface ExtractSuccessResponse {
   facts: ExtractedFacts;
+  pathBNeeds?: PathBNeedResult[];
   clarification: {
     question: ClarificationQuestion | null;
     questionCount: number;
