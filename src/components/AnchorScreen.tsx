@@ -345,7 +345,11 @@ export function AnchorScreen() {
             <DiscoveryScreen
               anchorContext={activeContext}
               entryPath={selectedEntryPath}
-              onEditContext={() => setStep("anchor")}
+              initialDescription={demoDescription}
+              onEditContext={() => {
+                setDemoDescription("");
+                setStep("anchor");
+              }}
             />
           ) : (
             <>
