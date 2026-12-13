@@ -455,7 +455,7 @@ export async function runAssessmentPipeline(
     input.entryPath === "not_sure" &&
     input.description.trim().length === 0 &&
     clarificationCount === 2 &&
-    input.clarificationHistory[clarificationCount - 1].question.toLowerCase().includes("which part of your home")
+    input.clarificationHistory[clarificationCount - 1].question.toLowerCase().includes("which areas would you like to check")
   ) {
     const categories = selectPathBCandidates(input.clarificationHistory[clarificationCount - 1].answer);
     if (categories.length > 0) {
