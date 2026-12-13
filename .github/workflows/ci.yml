@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - fix/path-b-no-action-and-safety
+      - ui/redesign
   pull_request:
     branches:
       - main
+      - fix/path-b-no-action-and-safety
 
 permissions:
   contents: read
@@ -30,6 +32,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      # npm install is intentional until the corrected lockfile from the
+      # local ui/redesign working tree is committed. It resolves tsx from
+      # package.json, which is currently absent from the tracked lockfile.
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
