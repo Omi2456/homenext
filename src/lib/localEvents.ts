@@ -13,6 +13,12 @@ export const LOCAL_EVENT_NAMES = [
   "assessment_completed",
   "ninety_day_checkin_completed",
   "repeat_booking_self_reported",
+  "chat_message_sent",
+  "chat_reply_received",
+  "service_followthrough_submitted",
+  "service_followthrough_need_saved",
+  "service_followthrough_completed",
+  "action_plan_updated",
 ] as const;
 
 export type LocalEventName = (typeof LOCAL_EVENT_NAMES)[number];

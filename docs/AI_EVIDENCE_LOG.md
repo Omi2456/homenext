@@ -172,3 +172,26 @@ Do not say:
 3. Live-test Path A across AC, plumbing, washing machine and refrigerator, plus safety/negation cases.
 4. Deploy a preview from `fix/path-b-no-action-and-safety`, configure `GROQ_API_KEY` privately in Vercel, and run the manual smoke tests.
 5. Update this log with actual results only.
+
+
+## 3C. Household continuity hub (feature branch)
+
+The isolated branch `feat/household-continuity-hub` adds a customer-facing continuity layer while preserving the existing assessment flow and design system:
+- A home-screen hub with add-task, organise-tasks and explicit no-action choices.
+- A simple 90-day journey indicator using the existing elapsed-day context only when known.
+- Household task capture with category, optional note and 7/15/30-day or later revisit preference.
+- Revisit dates are surfaced in-app when the customer returns; no push notification, background reminder, SMS or email is claimed.
+- Open and due-to-revisit counts, linked to the existing browser-local My Home list.
+- A copyable provider-neutral service brief based only on the customer's saved task details, plus a generic Urban Company homepage link for customer-led exploration. No category-specific deep link, diagnosis, availability, price or booking is claimed.
+- "Everything is fine" remains a valid no-task/no-service outcome.
+
+**Validation observed for code commit `61caef16`:** GitHub Actions PR run `49080815458` and push run `49080820199` both completed successfully, including dependency installation, TypeScript typecheck, offline evaluation suites and production build. Vercel preview deployment `dpl_75WWvd7BQRBGYBxejjKRyexm7ycn` reached READY and returned HTTP 200. The later code change adding the optional generic Urban Company homepage link and local click/copy event tracking, plus subsequent documentation commits, still require a fresh CI/deployment pass. Browser interaction QA and live Groq verification remain outstanding. The UI is not evidence of a repeat-booking lift. See `docs/HOUSEHOLD_CONTINUITY_HUB.md` for manual QA and limitations.
+
+
+## 3D. Service follow-through and 30-day planner
+- Added an optional self-reported previous-service outcome check-in: resolved, partially resolved, or still needs help.
+- Resolved creates no automatic task; the customer can optionally add another genuine household need.
+- Partial/unresolved allows a customer-authored follow-up note to be saved to My Home.
+- Added a 30-day planner that assigns existing open My Home tasks to Week 1–4 or leaves them unscheduled. It does not create maintenance recommendations.
+- Added local aggregate event counters for follow-through and planner interactions.
+- Limitations: self-reported only; no provider-performance verification, scheduled reminders, server sync or evidence of repeat-booking lift.

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AboutPrivacyModal } from "@/components/AboutPrivacyModal";
 import { DiscoveryScreen } from "@/components/DiscoveryScreen";
 import { MyHomePanel } from "@/components/MyHomePanel";
+import { HouseholdContinuityHub } from "@/components/HouseholdContinuityHub";
 import { recordLocalEvent } from "@/lib/localEvents";
 import { DEMO_SCENARIOS, getPostServicePulse } from "@/lib/lifecyclePulse";
 import {
@@ -326,7 +327,7 @@ export function AnchorScreen() {
             onClick={() => setMyHomeOpen(true)}
             className="shrink-0 rounded-lg border border-[#E3E6EF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
           >
-            My Home
+            🏠 My Home
           </button>
           <button
             type="button"
@@ -373,6 +374,11 @@ export function AnchorScreen() {
                   </div>
                 </div>
               </section>
+              <HouseholdContinuityHub
+                onOpenMyHome={() => setMyHomeOpen(true)}
+                elapsedDays={lifecyclePulse?.elapsedDays ?? null}
+                previousServiceLabel={category ? getCategoryLabel(category) : null}
+              />
               <section
                 aria-labelledby="demo-scenarios-heading"
                 className="rounded-2xl border border-[#DCE5FF] bg-white p-5 shadow-xs sm:p-6"
