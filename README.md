@@ -14,6 +14,14 @@ HomeNext is not an official Urban Company product and is not connected to Urban 
 - Safety checks take precedence over ordinary guidance. Ambiguous warning signs pause normal recommendations.
 - Guidance is informational, not a remote diagnosis. For immediate danger, move to safety and contact local emergency services or the relevant utility provider.
 - My Home is optional and stores saved items in this browser's local storage. It does not send notifications or create appointments.
+- The 90-day journey offers Day 7, 30, 60 and 90 in-app check-ins, a progress timeline, and an optional self-reported repeat-service completion record. This is a retention mechanism and prototype leading indicator, not verified Urban Company repeat-booking data.
+
+
+## 90-day retention hypothesis and measurement
+
+HomeNext is designed to support the business objective of increasing the share of customers who complete another core-category service within 90 days of an anchor booking. The product mechanism is a lightweight follow-up journey: customers can save a genuine household need in My Home, set a revisit date, and complete Day 7, Day 30, Day 60 and Day 90 check-ins. The journey encourages timely reconsideration of needs without discounts, memberships, price changes or automatic bookings.
+
+The prototype stores the anchor date, check-in completion and an optional self-reported repeat-service date/category locally in the browser. It can therefore demonstrate the intended journey and collect a self-reported proxy. It cannot verify that a repeat booking occurred, attribute a booking to HomeNext, or calculate the actual business KPI. Actual impact must be measured using server-side/first-party booking events in a controlled experiment. The experiment should randomize eligible customers after a completed anchor booking, compare treatment and control, and measure: repeat-booking rate = customers with at least one completed core-category booking within 90 days / eligible customers with a full 90-day observation window. Report absolute percentage-point lift, relative lift, confidence intervals, and guardrails such as cancellations, complaints and unnecessary bookings. Exclude customers who have not yet completed the full observation window from the primary denominator.
 
 ## Technology
 
