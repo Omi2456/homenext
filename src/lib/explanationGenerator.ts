@@ -229,7 +229,7 @@ export async function generateExplanation(params: {
     safety.status === "ambiguous" ||
     decision.primaryAction === "ask_more"
   ) {
-    return buildApprovedTemplateExplanation({
+    return fallback({
       facts,
       decision,
       safety,
@@ -239,9 +239,19 @@ export async function generateExplanation(params: {
 
   const apiKey = process.env.GROQ_API_KEY?.trim();
   const model = process.env.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL;
+  const fallback = (params: Parameters<typeof buildApprovedTemplateExplanation>[0]) => {
+    console.warn(JSON.stringify({
+      event: "explanation_fallback",
+      reason: params.fallbackReason ?? "unspecified",
+      model,
+      postCheckViolations: params.postCheckViolations ?? [],
+    }));
+    return buildApprovedTemplateExplanation(params);
+  };
+
 
   if (!apiKey) {
-    return buildApprovedTemplateExplanation({
+    return fallback({
       facts,
       decision,
       safety,
@@ -321,7 +331,7 @@ export async function generateExplanation(params: {
     });
 
     if (response.status === 429) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -331,7 +341,8 @@ export async function generateExplanation(params: {
     }
 
     if (!response.ok) {
-      return buildApprovedTemplateExplanation({
+      console.warn(JSON.stringify({ event: "explanation_provider_http_error", status: response.status, model }));
+      return fallback({
         facts,
         decision,
         safety,
@@ -345,7 +356,7 @@ export async function generateExplanation(params: {
     };
     const rawContent = rawBody?.choices?.[0]?.message?.content;
     if (!rawContent) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -357,7 +368,7 @@ export async function generateExplanation(params: {
     const parsedJson = JSON.parse(stripJsonFences(rawContent)) as unknown;
     const validated = ExplanationContentSchema.safeParse(parsedJson);
     if (!validated.success) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -383,7 +394,7 @@ export async function generateExplanation(params: {
     });
 
     if (!postCheck.passed) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -401,7 +412,7 @@ export async function generateExplanation(params: {
     };
   } catch (err) {
     const isTimeout = err instanceof Error && err.name === "AbortError";
-    return buildApprovedTemplateExplanation({
+    return fallback({
       facts,
       decision,
       safety,
