@@ -10,7 +10,7 @@ Add a lightweight customer-side continuity layer around the existing HomeNext as
 - Quick visibility into open and due-to-revisit tasks.
 - A short task composer with category, optional note and a 7/15/30-day or later revisit preference.
 - Existing My Home remains the source of truth for status changes, revisit dates, deletion and clearing local items.
-- One-tap copyable, provider-neutral service brief for a saved task. It is a summary only; it does not diagnose, quote, check availability or book.
+- One-tap copyable, provider-neutral service brief for a saved task, plus an optional link to the Urban Company homepage for independent service exploration. It is a summary only; the link is not category-specific and HomeNext does not diagnose, quote, check availability or book.
 - "Everything is fine" is a valid outcome and does not create a task or service suggestion.
 
 ## Reminder and data limitations
