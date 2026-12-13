@@ -37,7 +37,7 @@ The implemented architecture is intentionally a constrained AI workflow rather t
 
 - Anchor context: previous service category, exact/approximate/unknown date choices, optional home ownership and home type, date validation, and independent-prototype disclaimer.
 - Path A: natural-language issue description, examples, clarification flow, free-text/chip answers, loading/error/retry handling.
-- Path B: deterministic check-in, fixed candidate categories, category-specific concern questions, and explicit no-current-need outcomes.
+- Path B: deterministic check-in, up to three customer-selected areas, per-area AI fact extraction and deterministic decisions, plus explicit no-current-need outcomes. Multi-area live integration remains unverified.
 - Decision and recommendation: deterministic urgency/action, explanatory output, safety handling, approved knowledge-base guidance and limitations.
 - Safety: raw-text and extracted-fact checks, emergency bypass, ambiguous-warning confirmation, and no ordinary recommendation/Urban Company CTA during safety handling.
 - Provider exploration: conditional Urban Company homepage CTA only when decision eligibility permits; no booking or contact is performed.
@@ -79,8 +79,8 @@ Node emitted an experimental type-stripping warning and a module-type warning du
 | Extraction consistency across paraphrases | Not yet measured |
 | Semantic consistency across paraphrases | Not yet measured |
 | Context sensitivity across anchor/home context | Partially represented in decision cases; not a full AI pipeline metric |
-| Path B candidate routing and no-action | Dedicated deterministic suite added; fresh local execution still required |
-| Multi-candidate Path B output (0–3 needs) | Not yet evidenced; current interaction routes one selected category/concern at a time |
+| Path B category selection and no-action | Seven deterministic routing checks are defined; fresh local execution still required |
+| Multi-candidate Path B output (0–3 needs) | Multi-area flow implemented in code; live Groq extraction and independent result quality not yet validated |
 | LLM explanation quality and groundedness | Not yet measured as a representative evaluation set |
 | Explanation post-check and fallback rate | Code path exists; aggregate evaluation rate not yet measured |
 | Follow-up answer groundedness | Not yet measured end-to-end |
@@ -88,9 +88,9 @@ Node emitted an experimental type-stripping warning and a module-type warning du
 | Public deployment and incognito test | Not yet completed |
 | Responsive visual QA on deployed build | Not yet completed |
 
-## 6. Path B limitation to disclose
+## 6. Path B scope and limitation to disclose
 
-Path B uses deterministic candidate/category routing and can return a no-action outcome. The current implementation exposes 12 household category choices and is a guided, one-category-at-a-time flow. It does not yet satisfy the master specification's 0–3 independent-candidate discovery requirement. It should not be described as a fully evaluated multi-candidate ranking system that returns zero to three independently validated needs. The customer-selected category must not be mistaken for evidence that the household has a fault. Some chip mappings currently assign duration/severity defaults; these need review because a selected concern chip alone does not establish how long or how severe a problem is.
+Path B exposes 12 household areas and lets the customer select up to three in one answer. It then asks for a short description and runs a separate Groq extraction plus deterministic decision for each selected area. Results are ordered by deterministic urgency; the LLM cannot add categories or choose actions. If extraction does not return the selected category, the system falls back to unknown facts for that area rather than silently changing the category. The primary result receives the grounded AI explanation; secondary results are shown as action and urgency only to limit model calls. This multi-area path is implemented but not yet live-tested end to end. A selected area is not evidence of a fault, and the system may return cannot-assess when the description is insufficient.
 
 ## 7. Provider and privacy behaviour
 
@@ -125,7 +125,7 @@ You may say:
 
 - “HomeNext uses a constrained AI workflow: Groq extracts structured facts and generates grounded explanations, while deterministic TypeScript rules select urgency and the next action.”
 - “Safety checks run before and after extraction; emergency and ambiguous cases take precedence over ordinary recommendations.”
-- “The earlier offline run passed 39/39 safety cases and 31/31 deterministic decision cases. The expanded 38-case decision suite and 6-case Path B suite still require a fresh run.”
+- “The earlier offline run passed 39/39 safety cases and 31/31 deterministic decision cases. The expanded 38-case decision suite and 7 deterministic Path B routing checks still require a fresh run.”
 - “The model is not allowed to select the final action or invent Path B candidates.”
 - “The prototype supports a no-action outcome and does not push a service booking when no current need is reported.”
 
@@ -133,14 +133,14 @@ Do not say:
 
 - “The AI is 100% accurate/safe.”
 - “The entire AI pipeline passed 70/70 end-to-end tests.”
-- “Path B finds and ranks up to three real household needs” until that behaviour is implemented and evaluated.
+- “Path B accurately identifies up to three real household needs” until the multi-area live flow is evaluated.
 - “The product increases repeat bookings” without a controlled impact experiment.
 - “The MVP is deployed/live” until a public preview and live API flow have been tested.
 
 ## 10. Next actions in order
 
-1. Run the current expanded decision suite (38 cases) and Path B suite (6 cases); confirm unknown duration/severity stays unknown unless the customer states it.
-2. Expand Path B evaluation beyond the current single-category route, including multi-need capture and independent candidate decisions.
-3. Add or verify an aggregate local event view/export without storing personal text.
+1. Run the current expanded decision suite (38 cases) and Path B suite (7 routing checks); fix any failures.
+2. Live-test Path B with two and three selected areas, including mismatched category extraction and an insufficient-detail case.
+3. Live-test Path A across AC, plumbing, washing machine and refrigerator, plus safety/negation cases.
 4. Deploy a preview from `fix/path-b-no-action-and-safety`, configure `GROQ_API_KEY` privately in Vercel, and run the manual smoke tests.
 5. Update this log with actual results only.
