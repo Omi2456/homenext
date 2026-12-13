@@ -135,7 +135,7 @@ export function HouseholdContinuityHub({
             : "The first 90 days have passed. You can still use HomeNext to organise current needs.";
 
   return (
-    <section aria-labelledby="continuity-hub-title" data-testid="household-continuity-hub" className="rounded-2xl border border-[#DCE5FF] bg-white p-5 shadow-sm sm:p-6">
+    <section aria-labelledby="continuity-hub-title" data-testid="household-continuity-hub" className="hn-continuity-enter rounded-2xl border border-[#DCE5FF] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2F5BEA]">Your home, over time</p>
@@ -154,7 +154,7 @@ export function HouseholdContinuityHub({
           {elapsedDays !== null && <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#2F5BEA]">{Math.max(0, 90 - elapsedDays)} days left in window</span>}
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#2F5BEA] to-[#0E8F7E]" style={{ width: `${progress}%` }} />
+          <div className="hn-progress-fill h-full rounded-full bg-gradient-to-r from-[#2F5BEA] to-[#0E8F7E]" style={{ width: `${progress}%` }} />
         </div>
         <p className="mt-2 text-xs leading-5 text-[#5D6472]">{stageCopy}</p>
         <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[10px] font-medium text-[#5D6472]">
@@ -166,10 +166,10 @@ export function HouseholdContinuityHub({
       </div>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <button type="button" onClick={() => { setShowComposer(true); setFineForNow(false); }} className="rounded-xl border border-[#2F5BEA] bg-[#2F5BEA] px-4 py-3 text-left text-sm font-semibold text-white hover:bg-[#2448C4]">
+        <button type="button" onClick={() => { setShowComposer(true); setFineForNow(false); }} className="hn-choice-card rounded-xl border border-[#2F5BEA] bg-[#2F5BEA] px-4 py-3 text-left text-sm font-semibold text-white hover:bg-[#2448C4]">
           <span className="block">＋ I have a household task</span><span className="mt-1 block text-xs font-normal text-white/80">Save something you have in mind</span>
         </button>
-        <button type="button" onClick={onOpenMyHome} className="rounded-xl border border-[#E3E6EF] bg-[#F8FAFF] px-4 py-3 text-left text-sm font-semibold text-[#14171F]">
+        <button type="button" onClick={onOpenMyHome} className="hn-choice-card rounded-xl border border-[#E3E6EF] bg-[#F8FAFF] px-4 py-3 text-left text-sm font-semibold text-[#14171F]">
           <span className="block">↗ Organise pending tasks</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">{openNeeds.length} open · {dueCount} due to revisit</span>
         </button>
         <button type="button" onClick={markEverythingFine} className="rounded-xl border border-[#E3E6EF] bg-[#F8FAFF] px-4 py-3 text-left text-sm font-semibold text-[#14171F]">
