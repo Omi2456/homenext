@@ -327,7 +327,7 @@ export function AnchorScreen() {
             onClick={() => setMyHomeOpen(true)}
             className="shrink-0 rounded-lg border border-[#E3E6EF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#2F5BEA] hover:text-[#2F5BEA]"
           >
-            My Home
+            🏠 My Home
           </button>
           <button
             type="button"
