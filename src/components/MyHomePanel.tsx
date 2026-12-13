@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { getHomeOverviewCounts } from "@/lib/homeOverview";
 
 export type HomeNeedStatus = "pending" | "in_progress" | "resolved";
 
@@ -79,6 +80,10 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
   };
 
   const dueCount = useMemo(() => items.filter((item) => item.status !== "resolved" && isDue(item)).length, [items]);
+  const overview = useMemo(
+    () => getHomeOverviewCounts(items, new Date().toISOString().slice(0, 10)),
+    [items]
+  );
 
   if (!open) return null;
 
@@ -96,6 +101,31 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
           </div>
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">Close</button>
         </div>
+
+        {ready && (
+          <section aria-label="Home overview" data-testid="home-overview" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Tracked</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.tracked}</p>
+              <p className="text-[11px] text-slate-500">household needs</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">To do</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.pending}</p>
+              <p className="text-[11px] text-slate-500">not started</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">In progress</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.inProgress}</p>
+              <p className="text-[11px] text-slate-500">being handled</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Due to revisit</p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.due}</p>
+              <p className="text-[11px] text-slate-500">open items only</p>
+            </div>
+          </section>
+        )}
 
         {ready && items.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-[#C8D2E8] bg-white p-8 text-center">
