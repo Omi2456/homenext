@@ -31,8 +31,20 @@ const PATH_B_CANDIDATE_CHOICES: Array<{ category: PathBCandidate; labels: string
   { category: "water_purifier", labels: ["water purifier", "purifier", "ro"] },
 ];
 
-function selectPathBCandidate(answer: string): PathBCandidate | null {
+function anchorCategoryToPathB(anchorContext: AnchorContext): PathBCandidate | null {
+  const category = anchorContext.category;
+  if (!category) return null;
+  if (category === "ac" || category === "plumbing" || category === "electrical" || category === "cleaning") return category;
+  if (category === "appliance_repair") return "washing_machine";
+  if (category === "painting") return "painting";
+  return null;
+}
+
+function selectPathBCandidate(answer: string, anchorContext?: AnchorContext): PathBCandidate | null {
   const normalized = answer.trim().toLowerCase();
+  if (/same as (?:my )?(?:last|previous) service|last service area|previous booking area/.test(normalized)) {
+    return anchorContext ? anchorCategoryToPathB(anchorContext) : null;
+  }
   const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
   for (const candidate of PATH_B_CANDIDATE_CHOICES) {
     if (
@@ -48,8 +60,12 @@ function selectPathBCandidate(answer: string): PathBCandidate | null {
   return null;
 }
 
-function selectPathBCandidates(answer: string): PathBCandidate[] {
+function selectPathBCandidates(answer: string, anchorContext?: AnchorContext): PathBCandidate[] {
   const normalized = answer.trim().toLowerCase();
+  if (/same as (?:my )?(?:last|previous) service|last service area|previous booking area/.test(normalized)) {
+    const anchored = anchorContext ? anchorCategoryToPathB(anchorContext) : null;
+    return anchored ? [anchored] : [];
+  }
   const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
   const matches = PATH_B_CANDIDATE_CHOICES.filter((candidate) =>
     candidate.labels.some((label) =>
@@ -82,12 +98,21 @@ function unknownFactsForCategory(category: PathBCandidate): ExtractedFacts {
   return { ...base, category, symptom: "unknown" } as ExtractedFacts;
 }
 
-function buildPathBCategoryQuestion(): ClarificationQuestion {
+function buildPathBCategoryQuestion(anchorContext: AnchorContext): ClarificationQuestion {
+  const anchoredCategory = anchorCategoryToPathB(anchorContext);
+  const elapsed = anchorContext.date.method === "exact" && typeof anchorContext.date.elapsedDays === "number"
+    ? ` Your last ${anchorContext.category?.replaceAll("_", " ") ?? "service"} was ${anchorContext.date.elapsedDays} days ago.`
+    : anchorContext.date.method === "approximate"
+      ? ` Your last service timing is approximate (${anchorContext.date.displayLabel}).`
+      : "";
+  const sameServiceChip = anchoredCategory
+    ? [`Check my last service area (${anchorContext.category?.replaceAll("_", " ")})`]
+    : [];
   return {
     id: "path_b_choose_area",
-    question: "Which areas would you like to check? You can list up to three, separated by commas.",
-    answerChips: ["AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning", "Painting", "Waterproofing", "Pest control", "Chimney", "Carpentry", "Water purifier"],
-    reason: "Choose only areas where you have a current concern or a planned task. Your previous booking does not imply a current need.",
+    question: `Which areas would you like to check? You can list up to three, separated by commas.${elapsed}`,
+    answerChips: [...sameServiceChip, "AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning", "Painting", "Waterproofing", "Pest control", "Chimney", "Carpentry", "Water purifier"],
+    reason: "Choose only areas where you have a current concern or a planned task. The previous service is shown only as context; it is never treated as proof that work is needed.",
   };
 }
 
@@ -431,14 +456,14 @@ export async function runAssessmentPipeline(
         meta: { model: "deterministic_path_b_no_action", attemptCount: 0 },
       };
     }
-    const category = selectPathBCandidate(firstAnswer);
+    const category = selectPathBCandidate(firstAnswer, input.anchorContext);
     if (!category) {
       const facts = buildNoActionFacts();
       const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
       const decision = evaluateDecision({ facts, safety, anchorContext: input.anchorContext, clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS });
       return {
         facts,
-        clarification: { question: buildPathBCategoryQuestion(), questionCount: 1, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
+        clarification: { question: buildPathBCategoryQuestion(input.anchorContext), questionCount: 1, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
         safety,
         decision,
         explanation: null,
@@ -464,7 +489,7 @@ export async function runAssessmentPipeline(
     clarificationCount === 2 &&
     input.clarificationHistory[clarificationCount - 1].question.toLowerCase().includes("which areas would you like to check")
   ) {
-    const categories = selectPathBCandidates(input.clarificationHistory[clarificationCount - 1].answer);
+    const categories = selectPathBCandidates(input.clarificationHistory[clarificationCount - 1].answer, input.anchorContext);
     if (categories.length > 0) {
       const facts = factsForPathBCandidate(categories[0]);
       const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
@@ -528,7 +553,7 @@ export async function runAssessmentPipeline(
 
   // Once a Path B category has been explicitly selected, lock extraction to that candidate.
   const pathBCandidate = input.entryPath === "not_sure"
-    ? input.clarificationHistory.map((turn) => selectPathBCandidate(turn.answer)).find((value) => value !== null) ?? null
+    ? input.clarificationHistory.map((turn) => selectPathBCandidate(turn.answer, input.anchorContext)).find((value) => value !== null) ?? null
     : null;
 
   // Path B can assess up to three customer-selected areas independently.
@@ -541,7 +566,7 @@ export async function runAssessmentPipeline(
     input.clarificationHistory[2]?.question.toLowerCase().includes("briefly describe what you noticed") &&
     rawSafety.status === "clear"
   ) {
-    const categories = selectPathBCandidates(input.clarificationHistory[1].answer);
+    const categories = selectPathBCandidates(input.clarificationHistory[1].answer, input.anchorContext);
     if (categories.length > 0) {
       const customerConcern = input.clarificationHistory[2].answer;
       const needs: Array<{ facts: ExtractedFacts; decision: ReturnType<typeof evaluateDecision>; explanation: Awaited<ReturnType<typeof generateExplanation>> | null }> = [];
