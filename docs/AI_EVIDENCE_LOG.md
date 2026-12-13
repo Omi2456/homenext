@@ -172,3 +172,17 @@ Do not say:
 3. Live-test Path A across AC, plumbing, washing machine and refrigerator, plus safety/negation cases.
 4. Deploy a preview from `fix/path-b-no-action-and-safety`, configure `GROQ_API_KEY` privately in Vercel, and run the manual smoke tests.
 5. Update this log with actual results only.
+
+
+## 3C. Household continuity hub (feature branch)
+
+The isolated branch `feat/household-continuity-hub` adds a customer-facing continuity layer while preserving the existing assessment flow and design system:
+- A home-screen hub with add-task, organise-tasks and explicit no-action choices.
+- A simple 90-day journey indicator using the existing elapsed-day context only when known.
+- Household task capture with category, optional note and 7/15/30-day or later revisit preference.
+- Revisit dates are surfaced in-app when the customer returns; no push notification, background reminder, SMS or email is claimed.
+- Open and due-to-revisit counts, linked to the existing browser-local My Home list.
+- A copyable provider-neutral service brief based only on the customer's saved task details. No diagnosis, availability, price or booking is claimed.
+- "Everything is fine" remains a valid no-task/no-service outcome.
+
+**Validation status:** implementation has been committed to the isolated feature branch. Typecheck, offline evaluation, production build, preview deployment and browser interaction tests must pass before this feature is described as verified. The UI is not evidence of a repeat-booking lift. See `docs/HOUSEHOLD_CONTINUITY_HUB.md` for manual QA and limitations.
