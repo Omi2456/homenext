@@ -15,14 +15,33 @@ const GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completio
 const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
 const EXPLANATION_TIMEOUT_MS = 15_000;
 
+function normalizeModelStringList(value: unknown): unknown {
+  if (typeof value === "string") {
+    const cleaned = value.trim();
+    return cleaned ? [cleaned] : [];
+  }
+  return value;
+}
+
+const ModelStringListSchema = z.preprocess(
+  normalizeModelStringList,
+  z.array(z.string().trim().min(3).max(220))
+);
+
 const ExplanationContentSchema = z.object({
   summary: z.string().trim().min(10).max(500),
   whatMightBeHappening: z.string().trim().min(10).max(500),
   whyThisStep: z.string().trim().min(10).max(500),
   whyNotAlternatives: z.string().trim().min(5).max(400),
-  whatToObserveOrPrepare: z.array(z.string().trim().min(3).max(200)).min(1).max(4),
-  questionsForProvider: z.array(z.string().trim().min(3).max(200)).max(4),
-  cannotDetermineRemotely: z.array(z.string().trim().min(3).max(220)).min(1).max(4),
+  whatToObserveOrPrepare: z.preprocess(
+    normalizeModelStringList,
+    z.array(z.string().trim().min(3).max(200)).min(1).max(4)
+  ),
+  questionsForProvider: z.preprocess(
+    normalizeModelStringList,
+    z.array(z.string().trim().min(3).max(200)).max(4)
+  ),
+  cannotDetermineRemotely: ModelStringListSchema.pipe(z.array(z.string().trim().min(3).max(220)).min(1).max(4)),
 });
 
 const FollowUpSchema = z.object({
