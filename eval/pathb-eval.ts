@@ -74,9 +74,23 @@ async function main() {
       answer: "AC",
     },
   ]);
-  assert.equal(concernPrompt.clarification.question?.id, "path_b_ac_concern");
+  assert.equal(concernPrompt.clarification.question?.id, "path_b_describe_selected_areas");
+  assert.match(concernPrompt.clarification.question?.question ?? "", /AC/);
 
-  console.log("HomeNext Path B evaluation: 6/6 passed");
+  const multiAreaPrompt = await run([
+    {
+      question: "Is there anything in your home that you have noticed or would like to check?",
+      answer: "Something is not working properly",
+    },
+    {
+      question: "Which areas would you like to check? You can list up to three, separated by commas.",
+      answer: "AC, plumbing and washing machine",
+    },
+  ]);
+  assert.equal(multiAreaPrompt.clarification.question?.id, "path_b_describe_selected_areas");
+  assert.match(multiAreaPrompt.clarification.question?.question ?? "", /ac,plumbing,washing_machine/);
+
+  console.log("HomeNext Path B evaluation: 7 deterministic routing checks passed");
 }
 
 main().catch((error) => {
