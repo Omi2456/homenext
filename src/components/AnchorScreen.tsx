@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AboutPrivacyModal } from "@/components/AboutPrivacyModal";
 import { DiscoveryScreen } from "@/components/DiscoveryScreen";
 import { MyHomePanel } from "@/components/MyHomePanel";
+import { NinetyDayJourney } from "@/components/NinetyDayJourney";
 import { recordLocalEvent } from "@/lib/localEvents";
 import {
   MONTH_NAMES,
@@ -308,7 +309,7 @@ export function AnchorScreen() {
             onClick={() => setMyHomeOpen(true)}
             className="shrink-0 rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A]"
           >
-            My Home
+            My Home &amp; 90-day plan
           </button>
           <button
             type="button"
@@ -322,6 +323,7 @@ export function AnchorScreen() {
 
         {/* Main Content */}
         <main className="space-y-6">
+          {step !== "discovery" && <NinetyDayJourney />}
           {step === "discovery" && selectedEntryPath && activeContext ? (
             <DiscoveryScreen
               anchorContext={activeContext}
