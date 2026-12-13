@@ -16,6 +16,7 @@ export interface HomeNeed {
 }
 
 const STORAGE_KEY = "homenext.my-home.v1";
+const LAST_ADDED_KEY = "homenext.my-home.last-added";
 
 function readItems(): HomeNeed[] {
   try {
@@ -57,7 +58,10 @@ export function saveHomeNeed(input: Pick<HomeNeed, "title" | "category" | "nextS
     revisitDate: input.revisitDate ?? "",
   };
   const saved = writeItems([next, ...items]);
-  if (saved) window.dispatchEvent(new Event("homenext:needs-updated"));
+  if (saved) {
+    window.localStorage.setItem(LAST_ADDED_KEY, next.id);
+    window.dispatchEvent(new Event("homenext:needs-updated"));
+  }
   return saved;
 }
 
@@ -73,10 +77,20 @@ function isDue(item: HomeNeed): boolean {
 export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [items, setItems] = useState<HomeNeed[]>([]);
   const [ready, setReady] = useState(false);
+  const [toast, setToast] = useState("");
+  const [highlightId, setHighlightId] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
+      const latestId = window.localStorage.getItem(LAST_ADDED_KEY);
       setItems(readItems());
+      setHighlightId(latestId);
+      if (latestId) {
+        setToast("🔔 New household task added to My Home");
+        window.localStorage.removeItem(LAST_ADDED_KEY);
+        window.setTimeout(() => setHighlightId(null), 2600);
+        window.setTimeout(() => setToast(""), 2800);
+      }
       setReady(true);
     }
   }, [open]);
@@ -100,7 +114,7 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#14171F]/45 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-labelledby="my-home-title">
-      <section className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-[#F7F9FF] p-5 shadow-2xl sm:rounded-3xl sm:p-7">
+      <section className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-gradient-to-br from-[#F7F9FF] via-white to-[#F0FBF7] p-5 shadow-2xl sm:rounded-3xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">Your home, over time</p>
@@ -142,13 +156,13 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
             <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">When an assessment suggests something worth tracking, save it here. You can also choose to do nothing.</p>
           </div>
         ) : (
-          <div className="mt-5 space-y-3">
+          <div className="mt-5 space-y-3">\n            {toast && <div role="status" aria-live="polite" className="hn-toast-pop sticky top-0 z-10 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59] shadow-md">{toast}</div>}
             {dueCount > 0 && <p className="rounded-xl border border-[#E6C98C] bg-[#FFF8E8] px-3 py-2 text-sm text-[#72521A]">{dueCount} item{dueCount === 1 ? "" : "s"} due for a revisit</p>}
             {items.map((item) => (
               <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-900">{item.title}</h3>
+                    <h3 className="font-semibold text-slate-900">{item.revisitDate ? "🔔 " : "🏡 "}{item.title}</h3>\n                    <p className="mt-1 text-[11px] font-medium text-[#0E8F7E]">{item.revisitDate ? "🔔 In-app revisit alert set" : "📌 Saved to your home list · No alert set"}</p>
                     <p className="mt-1 text-xs text-slate-600">{item.category} · Added {new Date(item.createdAt).toLocaleDateString()}</p>
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${item.status === "resolved" ? "bg-[#EAF0FF] text-[#2450C5]" : item.status === "in_progress" ? "bg-blue-50 text-blue-700" : "bg-[#F1F2EF] text-slate-600"}`}>{item.status === "in_progress" ? "In progress" : item.status === "resolved" ? "Resolved" : "To do"}</span>
@@ -159,19 +173,19 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
                     <input aria-label={`Revisit date for ${item.title}`} type="date" value={item.revisitDate} onChange={(event) => update(item.id, { revisitDate: event.target.value })} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900" />
                   </label>
                   <label className="text-xs text-slate-600">Status
-                    <select aria-label={`Status for ${item.title}`} value={item.status} onChange={(event) => update(item.id, { status: event.target.value as HomeNeedStatus })} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900">
+                    <select aria-label={`Status for ${item.title}`} value={item.status} onChange={(event) => update(item.id, { status: event.target.value as HomeNeedStatus }, "Task status updated") } className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900">
                       <option value="pending">To do</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option>
                     </select>
                   </label>
-                  <button type="button" onClick={() => persist(items.filter((entry) => entry.id !== item.id))} className="self-end rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:border-red-300 hover:text-red-700">Delete</button>
+                  <button type="button" onClick={() => persist(items.filter((entry) => entry.id !== item.id), "Task deleted from My Home")} className="self-end rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:border-red-300 hover:text-red-700">Delete</button>
                 </div>
                 {item.status !== "resolved" && isDue(item) && <p className="mt-2 text-xs font-medium text-[#9A6415]">Due now · Revisit this household need</p>}
               </article>
             ))}
-            <button type="button" onClick={() => { if (window.confirm("Clear every saved item from My Home on this device?")) persist([]); }} className="text-sm text-[#9B3D3D] underline underline-offset-2">Clear all saved items</button>
+            <button type="button" onClick={() => { if (window.confirm("Clear every saved item from My Home on this device?")) persist([], "My Home list cleared"); }} className="text-sm text-[#9B3D3D] underline underline-offset-2">Clear all saved items</button>
           </div>
         )}
-        <p className="mt-5 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500">My Home is optional and device-local. It does not create reminders, contact a provider, or book a service. Clearing browser data may remove this list.</p>
+        {toast && ready && items.length === 0 && <div role="status" aria-live="polite" className="hn-toast-pop mt-4 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59]">{toast}</div>}\n        <p className="mt-5 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500">My Home is optional and device-local. It does not create reminders, contact a provider, or book a service. Clearing browser data may remove this list.</p>
       </section>
     </div>
   );
