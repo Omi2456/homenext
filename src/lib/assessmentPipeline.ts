@@ -33,8 +33,15 @@ const PATH_B_CANDIDATE_CHOICES: Array<{ category: PathBCandidate; labels: string
 
 function selectPathBCandidate(answer: string): PathBCandidate | null {
   const normalized = answer.trim().toLowerCase();
+  const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
   for (const candidate of PATH_B_CANDIDATE_CHOICES) {
-    if (candidate.labels.some((label) => normalized === label || normalized.includes(label))) {
+    if (
+      candidate.labels.some((label) =>
+        label.length <= 3
+          ? words.has(label)
+          : normalized === label || normalized.includes(label)
+      )
+    ) {
       return candidate.category;
     }
   }
