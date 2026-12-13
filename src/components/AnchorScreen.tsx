@@ -330,6 +330,27 @@ export function AnchorScreen() {
             />
           ) : (
             <>
+              <section className="relative overflow-hidden rounded-[1.5rem] border border-[#DCE5DF] bg-gradient-to-br from-[#243F9B] via-[#315CEB] to-[#0E8F7E] p-6 text-white shadow-lg sm:p-8">
+                <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full border border-white/15" />
+                <div className="pointer-events-none absolute -right-2 -top-8 h-36 w-36 rounded-full border border-white/15" />
+                <div className="relative max-w-xl">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#F2C66D]" />
+                    Your personal home guide
+                  </span>
+                  <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                    A clearer next step<br className="hidden sm:block" /> for every home need.
+                  </h2>
+                  <p className="mt-3 max-w-lg text-sm leading-6 text-white/85 sm:text-base">
+                    Describe what you have noticed. Understand what matters, what can wait, and what to do next — with guidance grounded in your home context.
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium">
+                    <span className="rounded-full bg-white/15 px-3 py-1.5">01 · Understand</span>
+                    <span className="rounded-full bg-white/15 px-3 py-1.5">02 · Decide</span>
+                    <span className="rounded-full bg-white/15 px-3 py-1.5">03 · Take action</span>
+                  </div>
+                </div>
+              </section>
               <section
             aria-labelledby="anchor-heading"
             className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
