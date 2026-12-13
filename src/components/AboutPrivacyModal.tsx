@@ -44,12 +44,12 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="about-privacy-title"
-        className="w-full max-w-md rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-6 text-[#14171F] shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-[#E3E6EF] bg-[#FFFFFF] p-6 text-[#14171F] shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
               HomeNext
             </p>
             <h2
@@ -63,7 +63,7 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close About and Privacy modal"
-            className="rounded-lg border border-[#DCE5DF] px-2.5 py-1 text-sm font-medium text-[#5D6472] transition-colors hover:bg-[#F5F7F5] hover:text-[#14171F]"
+            className="rounded-lg border border-[#E3E6EF] px-2.5 py-1 text-sm font-medium text-[#5D6472] transition-colors hover:bg-[#F4F7FF] hover:text-[#14171F]"
           >
             Close
           </button>
@@ -88,7 +88,7 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
         </div>
 
 
-        <section className="mt-5 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] p-3.5">
+        <section className="mt-5 rounded-xl border border-[#E3E6EF] bg-[#F4F6FC] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[#14171F]">Anonymous usage summary</h3>
@@ -104,7 +104,7 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
                   setExportStatus("Clipboard unavailable. You can still review the counts above.");
                 }
               }}
-              className="rounded-lg border border-[#0F7B5A] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F7B5A]"
+              className="rounded-lg border border-[#2F5BEA] bg-white px-3 py-1.5 text-xs font-semibold text-[#2F5BEA]"
             >
               Copy summary
             </button>
@@ -117,14 +117,14 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
               </div>
             ))}
           </dl>
-          {exportStatus && <p role="status" className="mt-2 text-xs text-[#0F7B5A]">{exportStatus}</p>}
+          {exportStatus && <p role="status" className="mt-2 text-xs text-[#2F5BEA]">{exportStatus}</p>}
         </section>
 
         <div className="mt-6 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[#0F7B5A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0A654A]"
+            className="rounded-xl bg-[#2F5BEA] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2448C4]"
           >
             Got it
           </button>
