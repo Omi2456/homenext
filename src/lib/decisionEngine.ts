@@ -233,7 +233,7 @@ function decidePlumbing(
 ): TableDecision {
   const canAskMore = clarificationCount < maxQuestions;
 
-  if (facts.symptom === "unknown") {
+  if ((facts.symptom as string) === "unknown") {
     return canAskMore
       ? {
           urgency: "undetermined",
@@ -317,7 +317,7 @@ function decideElectrical(
 ): TableDecision {
   const canAskMore = clarificationCount < maxQuestions;
 
-  if (facts.symptom === "unknown") {
+  if ((facts.symptom as string) === "unknown") {
     return canAskMore
       ? {
           urgency: "undetermined",
@@ -373,7 +373,7 @@ function decideApplianceOrGeneral(
 ): TableDecision {
   const canAskMore = clarificationCount < maxQuestions;
 
-  if (facts.category === "unknown" || facts.symptom === "unknown") {
+  if (facts.category === "unknown" || (facts.symptom as string) === "unknown") {
     return canAskMore
       ? {
           urgency: "undetermined",
@@ -409,7 +409,7 @@ function decideApplianceOrGeneral(
 
   if (
     facts.category === "refrigerator" &&
-    facts.symptom !== "unknown" &&
+    (facts.symptom as string) !== "unknown" &&
     (facts.duration === "unknown" || facts.severity === "unknown") &&
     canAskMore
   ) {
@@ -423,7 +423,7 @@ function decideApplianceOrGeneral(
 
   if (
     (facts.category === "painting" || facts.category === "waterproofing" || facts.category === "pest_control" || facts.category === "chimney" || facts.category === "carpentry" || facts.category === "water_purifier") &&
-    facts.symptom !== "unknown" &&
+    (facts.symptom as string) !== "unknown" &&
     facts.symptom !== "inspection_requested" &&
     facts.symptom !== "general_upkeep" &&
     (facts.duration === "unknown" || facts.severity === "unknown") &&
@@ -488,7 +488,7 @@ function decideApplianceOrGeneral(
   }
 
   if (facts.category === "cleaning") {
-    if (facts.symptom === "unknown") {
+    if ((facts.symptom as string) === "unknown") {
       return canAskMore
         ? { urgency: "undetermined", primaryAction: "ask_more", reasonCodes: ["CLEANING_SCOPE_NEEDS_CLARIFICATION"], approvedExplanationFacts: ["The type of cleaning or hygiene concern is not clear yet."] }
         : { urgency: "undetermined", primaryAction: "cannot_assess", reasonCodes: ["CLEANING_SCOPE_INSUFFICIENT"], approvedExplanationFacts: ["The cleaning need could not be identified reliably."] };
