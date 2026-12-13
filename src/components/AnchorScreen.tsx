@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AboutPrivacyModal } from "@/components/AboutPrivacyModal";
 import { DiscoveryScreen } from "@/components/DiscoveryScreen";
 import { MyHomePanel } from "@/components/MyHomePanel";
-import { NinetyDayJourney } from "@/components/NinetyDayJourney";
 import { recordLocalEvent } from "@/lib/localEvents";
 import {
   MONTH_NAMES,
@@ -309,7 +308,7 @@ export function AnchorScreen() {
             onClick={() => setMyHomeOpen(true)}
             className="shrink-0 rounded-lg border border-[#DCE5DF] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#14171F] transition-colors hover:border-[#0F7B5A] hover:text-[#0F7B5A]"
           >
-            My Home &amp; 90-day plan
+            My Home
           </button>
           <button
             type="button"
@@ -323,8 +322,7 @@ export function AnchorScreen() {
 
         {/* Main Content */}
         <main className="space-y-6">
-          {step !== "discovery" && <NinetyDayJourney />}
-          {step === "discovery" && selectedEntryPath && activeContext ? (
+                    {step === "discovery" && selectedEntryPath && activeContext ? (
             <DiscoveryScreen
               anchorContext={activeContext}
               entryPath={selectedEntryPath}
@@ -341,14 +339,13 @@ export function AnchorScreen() {
                 id="anchor-heading"
                 className="text-lg font-semibold text-[#14171F]"
               >
-                Your last home service context
+                Let’s start with your home
               </h2>
               <p
                 data-testid="booking-disclaimer"
                 className="mt-2 rounded-xl border border-[#DCE5DF] bg-[#F5F7F5]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[#5D6472]"
               >
-                In the real app this would come from your booking. HomeNext is
-                not connected to any account.
+                Your previous booking can help add context, but it is optional. HomeNext is an independent prototype and is not connected to your Urban Company account.
               </p>
             </div>
 
