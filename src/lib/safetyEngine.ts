@@ -173,7 +173,7 @@ function classifyClauseMatch(
   }
 
   // Handle "no burning smell or smoke" / "neither smoke nor sparks"
-  if (/\b(?:no|neither)\b[^.]{0,35}\b(?:or|nor)\s*$/i.test(beforeTrimmed)) {
+  if (/^\s*(?:no|neither|without)\b[^.]{0,60}(?:,|\b(?:or|nor)\b)\s*$/i.test(beforeTrimmed)) {
     return "negated";
   }
 
