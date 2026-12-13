@@ -78,10 +78,26 @@ function selectPathBCandidates(answer: string, anchorContext?: AnchorContext): P
   return [...new Set(matches)].slice(0, 3);
 }
 
+const PATH_B_CATEGORY_LABELS: Record<PathBCandidate, string> = {
+  ac: "AC",
+  plumbing: "Plumbing",
+  electrical: "Electrical",
+  washing_machine: "Washing machine",
+  refrigerator: "Refrigerator",
+  cleaning: "Cleaning",
+  painting: "Painting",
+  waterproofing: "Waterproofing",
+  pest_control: "Pest control",
+  chimney: "Chimney",
+  carpentry: "Carpentry",
+  water_purifier: "Water purifier",
+};
+
 function buildPathBMultiNeedQuestion(categories: PathBCandidate[]): ClarificationQuestion {
+  const labels = categories.map((category) => PATH_B_CATEGORY_LABELS[category]);
   return {
     id: "path_b_describe_selected_areas",
-    question: `Briefly describe what you noticed in each selected area: ${categories.join(", ")}. Include how long it has been happening if you know.`,
+    question: `Briefly describe what you noticed in each selected area: ${labels.join(", ")}. Include how long it has been happening if you know.`,
     answerChips: ["No specific issue, routine check only", "A problem has started recently", "It has been happening for a while"],
     reason: "Describe only what you have actually noticed. HomeNext will assess each selected area separately and may return fewer than three needs.",
   };
