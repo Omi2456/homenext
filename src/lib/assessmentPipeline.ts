@@ -1,4 +1,5 @@
 import { evaluateDecision } from "@/lib/decisionEngine";
+import type { AnchorContext } from "@/types/anchor";
 import {
   buildApprovedTemplateExplanation,
   generateExplanation,
@@ -35,14 +36,14 @@ function anchorCategoryToPathB(anchorContext: AnchorContext): PathBCandidate | n
   const category = anchorContext.category;
   if (!category) return null;
   if (category === "ac" || category === "plumbing" || category === "electrical" || category === "cleaning") return category;
-  if (category === "appliance_repair") return "washing_machine";
+  if (category === "appliance_repair") return null;
   if (category === "painting") return "painting";
   return null;
 }
 
 function selectPathBCandidate(answer: string, anchorContext?: AnchorContext): PathBCandidate | null {
   const normalized = answer.trim().toLowerCase();
-  if (/same as (?:my )?(?:last|previous) service|last service area|previous booking area/.test(normalized)) {
+  if (/same as (?:my )?(?:last|previous) service|check my last service area|last service area|previous booking area/.test(normalized)) {
     return anchorContext ? anchorCategoryToPathB(anchorContext) : null;
   }
   const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
