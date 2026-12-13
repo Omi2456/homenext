@@ -144,7 +144,7 @@ function classifyClauseMatch(
 
   // A leading negator scopes across comma-separated lists ("no sparks, smoke
   // or burning smell"). Adversative conjunctions are split into separate clauses.
-  if (/^\\s*(?:no|neither|without|none|zero|nahi|nahin)\\b/i.test(clause)) {
+  if (/^\s*(?:no|neither|without|none|zero|nahi|nahin)\b/i.test(clause)) {
     return "negated";
   }
 
