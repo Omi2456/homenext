@@ -229,7 +229,7 @@ export async function generateExplanation(params: {
     safety.status === "ambiguous" ||
     decision.primaryAction === "ask_more"
   ) {
-    return fallback({
+    return buildApprovedTemplateExplanation({
       facts,
       decision,
       safety,
