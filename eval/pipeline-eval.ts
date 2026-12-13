@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
 import { runAssessmentPipeline } from "../src/lib/assessmentPipeline";
 import type { AnchorContext } from "../src/types/anchor";
 import type { ExtractRequestInput } from "../src/lib/extractionSchema";
@@ -25,6 +26,7 @@ let extractionFacts = {
 };
 let explanationMode: "safe" | "unsafe" = "safe";
 let modelCalls = 0;
+const results: Array<{ name: string; passed: boolean }> = [];
 
 globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
   modelCalls += 1;
@@ -78,11 +80,13 @@ async function main() {
   assert.equal(mild.decision?.primaryAction, "safe_basic_check");
   assert.equal(mild.explanation?.source, "llm");
   assert.equal(mild.explanation?.postCheckPassed, true);
+  results.push({ name: "Mild recent AC: extraction to safe basic check and grounded LLM explanation", passed: true });
 
   extractionFacts = { ...extractionFacts, duration: "more_than_two_weeks", severity: "moderate" };
   const persistent = await run({ description: "My AC cooling has been weak for more than two weeks." });
   assert.equal(persistent.decision?.primaryAction, "professional");
   assert.equal(persistent.decision?.urgency, "plan_ahead");
+  results.push({ name: "Persistent AC: deterministic professional recommendation", passed: true });
 
   extractionFacts = { ...extractionFacts, duration: "started_today", severity: "mild" };
   explanationMode = "unsafe";
@@ -90,6 +94,7 @@ async function main() {
   assert.equal(rejectedExplanation.explanation?.source, "template_fallback");
   assert.equal(rejectedExplanation.explanation?.fallbackReason, "post_check_failed");
   assert.equal(rejectedExplanation.explanation?.postCheckPassed, true);
+  results.push({ name: "Unsafe generated explanation: post-check rejects and template fallback is used", passed: true });
 
   const callsBeforeEmergency = modelCalls;
   const emergency = await run({ description: "My AC is not cooling and there are sparks from the plug." });
@@ -97,8 +102,12 @@ async function main() {
   assert.equal(emergency.decision?.primaryAction, "emergency_guidance");
   assert.equal(emergency.decision?.urbanCompanyCtaEligible, false);
   assert.equal(modelCalls, callsBeforeEmergency, "Raw-text emergency must bypass model calls.");
+  results.push({ name: "Raw-text electrical hazard: emergency bypass without model call or UC CTA", passed: true });
 
-  console.log("HomeNext mocked end-to-end pipeline evaluation: 4 scenarios passed (extraction, decision, explanation post-check/fallback, emergency bypass).");
+  const report = { suite: "HomeNext mocked end-to-end pipeline regression", generatedAt: new Date().toISOString(), mode: "mocked Groq responses; not live-provider accuracy", total: results.length, passed: results.length, failed: 0, scenarios: results, modelCalls };
+  await mkdir(new URL("./reports/", import.meta.url), { recursive: true });
+  await writeFile(new URL("./reports/pipeline-latest.json", import.meta.url), JSON.stringify(report, null, 2) + "\\n");
+  console.log(`HomeNext mocked end-to-end pipeline evaluation: ${results.length}/${results.length} scenarios passed (mocked provider responses; not live-provider accuracy).`);
 }
 
 main().catch((error) => {
