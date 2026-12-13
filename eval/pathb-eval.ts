@@ -88,7 +88,7 @@ async function main() {
     },
   ]);
   assert.equal(multiAreaPrompt.clarification.question?.id, "path_b_describe_selected_areas");
-  assert.match(multiAreaPrompt.clarification.question?.question ?? "", /ac,plumbing,washing_machine/);
+  assert.match(multiAreaPrompt.clarification.question?.question ?? "", /ac, plumbing, washing_machine/);
 
   console.log("HomeNext Path B evaluation: 7 deterministic routing checks passed");
 }
