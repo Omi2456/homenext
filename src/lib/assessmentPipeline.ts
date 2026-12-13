@@ -43,22 +43,13 @@ function selectPathBCandidate(answer: string): PathBCandidate | null {
 
 function selectPathBCandidates(answer: string): PathBCandidate[] {
   const normalized = answer.trim().toLowerCase();
+  const words = new Set(normalized.split(/[^a-z0-9]+/).filter(Boolean));
   const matches = PATH_B_CANDIDATE_CHOICES.filter((candidate) =>
-    candidate.labels.some((label) => {
-      if (label.length <= 3) {
-        return new RegExp(`\\b${label.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function selectPathBCandidate(answer: string): PathBCandidate | null {
-  const normalized = answer.trim().toLowerCase();
-  for (const candidate of PATH_B_CANDIDATE_CHOICES) {
-    if (candidate.labels.some((label) => normalized === label || normalized.includes(label))) {
-      return candidate.category;
-    }
-  }
-  return null;
-}
-")}\\b`, "i").test(normalized);
-      }
-      return normalized.includes(label);
-    })
+    candidate.labels.some((label) =>
+      label.length <= 3
+        ? words.has(label)
+        : normalized.includes(label)
+    )
   ).map((candidate) => candidate.category);
   return [...new Set(matches)].slice(0, 3);
 }
