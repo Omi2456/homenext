@@ -660,6 +660,7 @@ export function DiscoveryScreen({
         result.explanation && (
           <section
             aria-live="polite"
+            id="decision-summary-card"
             data-testid="decision-summary-card"
             className="rounded-2xl border border-[#0F7B5A]/40 bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
           >
