@@ -125,9 +125,12 @@ function buildPathBCategoryQuestion(anchorContext: AnchorContext): Clarification
   const sameServiceChip = anchoredCategory
     ? [`Check my last service area (${anchorContext.category?.replaceAll("_", " ")})`]
     : [];
+  const homeContext = anchorContext.homeType
+    ? ` Home type: ${anchorContext.homeType === "apartment" ? "apartment" : "independent house"}.`
+    : "";
   return {
     id: "path_b_choose_area",
-    question: `Which areas would you like to check? You can list up to three, separated by commas.${elapsed}`,
+    question: `Which areas would you like to check? You can list up to three, separated by commas.${elapsed}${homeContext}`,
     answerChips: [...sameServiceChip, "AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning", "Painting", "Waterproofing", "Pest control", "Chimney", "Carpentry", "Water purifier"],
     reason: "Choose only areas where you have a current concern or a planned task. The previous service is shown only as context; it is never treated as proof that work is needed.",
   };
