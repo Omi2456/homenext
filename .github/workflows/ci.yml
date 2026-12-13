@@ -7,11 +7,13 @@ on:
       - fix/path-b-no-action-and-safety
       - ui/redesign
       - feat/proactive-90-day-lifecycle
+      - feat/household-continuity-hub
   pull_request:
     branches:
       - main
       - fix/path-b-no-action-and-safety
       - ui/redesign
+      - feat/proactive-90-day-lifecycle
 
 permissions:
   contents: read
