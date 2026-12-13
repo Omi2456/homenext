@@ -72,6 +72,26 @@ async function main() {
   assert.equal(categoryPrompt.clarification.question?.id, "path_b_choose_area");
   assert.equal(categoryPrompt.clarification.question?.answerChips?.length, 12);
 
+  const anchoredCategoryPrompt = await run([
+    {
+      question: "Is there anything in your home that you have noticed or would like to check?",
+      answer: "Something is not working properly",
+    },
+  ]);
+  assert.ok(anchoredCategoryPrompt.clarification.question?.answerChips.some((chip) => chip.includes("last service area")));
+  const anchoredSelection = await run([
+    {
+      question: "Is there anything in your home that you have noticed or would like to check?",
+      answer: "Something is not working properly",
+    },
+    {
+      question: anchoredCategoryPrompt.clarification.question?.question ?? "",
+      answer: "Check my last service area (ac)",
+    },
+  ]);
+  assert.equal(anchoredSelection.clarification.question?.id, "path_b_describe_selected_areas");
+  assert.match(anchoredSelection.clarification.question?.question ?? "", /ac/);
+
   const concernPrompt = await run([
     {
       question: "Is there anything in your home that you have noticed or would like to check?",
