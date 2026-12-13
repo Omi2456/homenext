@@ -391,6 +391,52 @@ function decideApplianceOrGeneral(
 
   // Category-aware handling beyond AC/plumbing/electrical. These rules remain conservative:
   // unknown duration/severity is clarified, and the model never selects the action.
+  // Do not convert an explicitly selected concern into a professional recommendation
+  // when decision-critical context is still unknown. Ask while question budget remains.
+  if (
+    facts.category === "washing_machine" &&
+    facts.symptom !== "unknown" &&
+    (facts.duration === "unknown" || facts.severity === "unknown") &&
+    canAskMore
+  ) {
+    return {
+      urgency: "undetermined",
+      primaryAction: "ask_more",
+      reasonCodes: ["WASHING_MACHINE_NEEDS_DURATION_OR_SEVERITY"],
+      approvedExplanationFacts: ["The selected washer concern is understood, but its duration and impact are not yet known."],
+    };
+  }
+
+  if (
+    facts.category === "refrigerator" &&
+    facts.symptom !== "unknown" &&
+    (facts.duration === "unknown" || facts.severity === "unknown") &&
+    canAskMore
+  ) {
+    return {
+      urgency: "undetermined",
+      primaryAction: "ask_more",
+      reasonCodes: ["REFRIGERATOR_NEEDS_DURATION_OR_SEVERITY"],
+      approvedExplanationFacts: ["The refrigerator concern is understood, but its duration and impact are not yet known."],
+    };
+  }
+
+  if (
+    (facts.category === "painting" || facts.category === "waterproofing" || facts.category === "pest_control" || facts.category === "chimney" || facts.category === "carpentry" || facts.category === "water_purifier") &&
+    facts.symptom !== "unknown" &&
+    facts.symptom !== "inspection_requested" &&
+    facts.symptom !== "general_upkeep" &&
+    (facts.duration === "unknown" || facts.severity === "unknown") &&
+    canAskMore
+  ) {
+    return {
+      urgency: "undetermined",
+      primaryAction: "ask_more",
+      reasonCodes: ["HOME_MAINTENANCE_NEEDS_DURATION_OR_SEVERITY"],
+      approvedExplanationFacts: ["The household concern is recognised, but its duration and impact need clarification before recommending a next step."],
+    };
+  }
+
   if (facts.category === "washing_machine") {
     if ((facts.symptom === "water_leak" || facts.symptom === "not_draining") && facts.severity !== "mild") {
       return {
