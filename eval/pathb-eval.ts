@@ -55,6 +55,14 @@ async function main() {
   assert.equal(noCleaningNeed.decision?.urgency, "no_action");
   assert.equal(noCleaningNeed.meta.model, "deterministic_path_b_candidates");
 
+  const falseAcMatch = await run([
+    {
+      question: "Is there anything in your home that you have noticed or would like to check?",
+      answer: "Everything is back to normal",
+    },
+  ]);
+  assert.equal(falseAcMatch.clarification.question?.id, "path_b_choose_area");
+
   const categoryPrompt = await run([
     {
       question: "Is there anything in your home that you have noticed or would like to check?",
@@ -90,7 +98,7 @@ async function main() {
   assert.equal(multiAreaPrompt.clarification.question?.id, "path_b_describe_selected_areas");
   assert.match(multiAreaPrompt.clarification.question?.question ?? "", /ac, plumbing, washing_machine/);
 
-  console.log("HomeNext Path B evaluation: 7 deterministic routing checks passed");
+  console.log("HomeNext Path B evaluation: 8 deterministic routing checks passed");
 }
 
 main().catch((error) => {
