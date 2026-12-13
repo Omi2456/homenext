@@ -106,6 +106,7 @@ export async function POST(req: NextRequest) {
         urgency: result.decision?.urgency,
         primaryAction: result.decision?.primaryAction,
         explanationSource: result.explanation?.source ?? null,
+        explanationFallbackReason: result.explanation?.fallbackReason ?? null,
         questionCount: result.clarification.questionCount,
         attemptCount: result.meta.attemptCount,
         durationMs: Date.now() - startedAt,
