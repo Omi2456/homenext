@@ -84,7 +84,8 @@ Node emitted an experimental type-stripping warning and a module-type warning du
 | LLM explanation quality and groundedness | Not yet measured as a representative evaluation set |
 | Explanation post-check and fallback rate | Code path exists; aggregate evaluation rate not yet measured |
 | Follow-up answer groundedness | Not yet measured end-to-end |
-| Mocked end-to-end pipeline | Six mocked-provider regression scenarios are defined for extraction, decisioning, explanation post-check/fallback, ambiguous safety, rate-limit fallback and emergency bypass; execution in CI pending |\n| Full live end-to-end pipeline | Not yet evidenced by an executed live-provider integration test |
+| Mocked end-to-end pipeline | Six mocked-provider regression scenarios are defined for extraction, decisioning, explanation post-check/fallback, ambiguous safety, rate-limit fallback and emergency bypass; execution in CI pending |
+| Full live end-to-end pipeline | Not yet evidenced by an executed live-provider integration test |
 | Public deployment and incognito test | Not yet completed |
 | Responsive visual QA on deployed build | Not yet completed |
 
