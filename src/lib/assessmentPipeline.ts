@@ -590,8 +590,7 @@ export async function runAssessmentPipeline(
           clarificationCount: MAX_CLARIFICATION_QUESTIONS,
           maxQuestions: MAX_CLARIFICATION_QUESTIONS,
         });
-        const explanation = await generateExplanation({ facts, decision, safety });
-        needs.push({ facts, decision, explanation });
+        needs.push({ facts, decision, explanation: null });
       }
 
       const priority: Record<string, number> = {
@@ -604,6 +603,7 @@ export async function runAssessmentPipeline(
       };
       needs.sort((a, b) => priority[a.decision.urgency] - priority[b.decision.urgency]);
       const primary = needs[0];
+      primary.explanation = await generateExplanation({ facts: primary.facts, decision: primary.decision, safety: evaluateSafety({ description: customerConcern, clarificationHistory: input.clarificationHistory, facts: primary.facts }) });
       return {
         facts: primary.facts,
         pathBNeeds: needs,
