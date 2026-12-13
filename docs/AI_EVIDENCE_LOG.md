@@ -2,7 +2,7 @@
 
 **Purpose:** Submission evidence for the HomeNext customer-side household decision assistant prototype.  
 **Repository:** `Omi2456/homenext`  
-**Branch:** `fix/path-b-no-action-and-safety`  
+**Branch:** `feat/proactive-90-day-lifecycle`  
 **Evidence updated:** 13 December 2026  
 **Important:** This log separates implementation evidence, offline test evidence, live integration evidence and items that remain unverified. Do not present the offline suites as end-to-end AI accuracy.
 
@@ -44,6 +44,24 @@ The implemented architecture is intentionally a constrained AI workflow rather t
 - Service brief: provider-neutral, copyable customer brief when eligible.
 - My Home: browser-local saved needs, pending/in-progress/resolved status, optional revisit date, due indicator, delete and clear-all.
 - About & Privacy: prototype and data-use limitations.
+
+## 3A. Proactive post-service lifecycle experience (feature branch)
+
+The feature branch adds a deterministic post-service pulse to the anchor screen. For a known service category and a date that can be converted to elapsed days, it displays a lifecycle stage:
+- Days 0–30: settle-in check-in.
+- Days 31–60: preventive pulse.
+- Days 61–90: 90-day momentum.
+- Day 91 onward: reconnect, explicitly outside the first 90-day window.
+
+The pulse contains optional, observational cross-category prompts. It does not assert that maintenance is due, infer a fault from the prior booking, recommend a paid service automatically, or claim an increase in repeat bookings. Exact dates and approximate weeks are supported; unknown dates and approximate month/year dates do not receive false-precision day counts.
+
+Three illustrative one-click scenarios are available: day-68 AC follow-up, day-42 kitchen check, and an electrical burning-smell safety scenario. The scenarios populate a previous-service date and a customer description and enter the existing assessment flow. They are synthetic demo fixtures, not real customer data. The UI also makes clear that HomeNext is independent and is not connected to a customer's Urban Company account.
+
+The Home Health Score and cost-of-delay price estimates were deliberately not implemented: no defensible scoring model or validated repair-cost evidence is available.
+
+## 3B. Clarification reliability improvements
+
+The extraction normalization now maps clarification prompts to semantic slots (duration, severity, warning signs, symptom, other). It suppresses repeated duration/severity/warning-sign questions even when wording differs, and suppresses a question when the corresponding structured fact is already known. For AC weak-cooling severity, the choices distinguish slightly reduced cooling, noticeably reduced cooling, and barely cooling; they do not offer a generic "not working at all" choice.
 
 ## 4. Validation evidence actually observed
 
@@ -119,6 +137,15 @@ Record date, browser/device and actual result for each test; do not mark pass wi
 - [ ] About & Privacy wording.
 - [ ] Desktop and mobile layout; keyboard/focus states.
 - [ ] Deployed preview, live Groq route, private/incognito session.
+
+## 8A. Feature-branch verification (13 December 2026)
+
+On the feature branch, a clean Vercel sandbox checkout ran:
+- `npm run typecheck`: passed after removal of an unsupported local analytics event.
+- `npm run eval`: passed — safety 43/43, deterministic decisions 38/38 with repeatability passed, Path B 8 deterministic routing checks, mocked pipeline 6/6, and new lifecycle/clarification regression checks passed.
+- `npm run build`: passed; Next.js production compilation and static generation completed.
+
+These are code-level/offline checks. They do not prove live Groq credentials, live model availability, or browser-level end-to-end flows.
 
 ## 9. Submission-safe claims
 
