@@ -6,10 +6,12 @@ on:
       - main
       - fix/path-b-no-action-and-safety
       - ui/redesign
+      - feat/proactive-90-day-lifecycle
   pull_request:
     branches:
       - main
       - fix/path-b-no-action-and-safety
+      - ui/redesign
 
 permissions:
   contents: read

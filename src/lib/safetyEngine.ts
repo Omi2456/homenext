@@ -172,6 +172,12 @@ function classifyClauseMatch(
     return "negated";
   }
 
+  // Handle a negator scoped across a coordinated phrase even when a harmless
+  // noun appears first: "no overflow or water near electrical appliances".
+  if (/\bno\b[^.]{0,60}\b(?:or|nor)\s*$/i.test(beforeTrimmed)) {
+    return "negated";
+  }
+
   // Handle "no burning smell or smoke" / "neither smoke nor sparks"
   if (/^\s*(?:no|neither|without)\b[^.]{0,60}(?:,|\b(?:or|nor)\b)\s*$/i.test(beforeTrimmed)) {
     return "negated";

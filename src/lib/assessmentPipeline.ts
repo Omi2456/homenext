@@ -4,7 +4,7 @@ import {
   buildApprovedTemplateExplanation,
   generateExplanation,
 } from "@/lib/explanationGenerator";
-import type { ExtractRequestInput } from "@/lib/extractionSchema";
+import { getClarificationSemanticSlot, normalizeAnswerChips, type ExtractRequestInput } from "@/lib/extractionSchema";
 import { extractWithGroq } from "@/lib/groqExtract";
 import { getKnowledgeBaseEntry } from "@/lib/knowledgeBase";
 import { evaluateSafety } from "@/lib/safetyEngine";
@@ -289,31 +289,50 @@ function pickFallbackKbQuestion(
   if (questionCount >= MAX_CLARIFICATION_QUESTIONS) return null;
   const kb = getKnowledgeBaseEntry(facts.category);
   const askedLower = new Set(askedQuestions.map((q) => q.trim().toLowerCase()));
+  const askedSlots = new Set(askedQuestions.map(getClarificationSemanticSlot));
 
   for (const q of kb.relevantClarificationQuestions) {
-    if (!askedLower.has(q.question.trim().toLowerCase())) {
+    const slot = getClarificationSemanticSlot(`${q.id} ${q.question}`);
+    const slotAlreadyAsked = slot !== "other" && askedSlots.has(slot);
+    const factAlreadyKnown =
+      (slot === "duration" && facts.duration !== "unknown") ||
+      (slot === "severity" && facts.severity !== "unknown") ||
+      (slot === "warning_signs" && !facts.warningSigns.includes("unknown"));
+    if (!askedLower.has(q.question.trim().toLowerCase()) && !slotAlreadyAsked && !factAlreadyKnown) {
       return {
         id: q.id,
         question: q.question,
-        answerChips: q.answerChips,
+        answerChips: normalizeAnswerChips(q.answerChips, {
+          questionText: q.question,
+          category: facts.category,
+          symptom: facts.symptom,
+        }),
       };
     }
   }
 
-  const genericDuration = {
-    id: `fallback_duration_${questionCount + 1}`,
-    question: "How long has this issue been happening?",
-    answerChips: ["Started today", "A few days", "More than a week", "I'm not sure"],
-  };
-  if (!askedLower.has(genericDuration.question.toLowerCase())) {
-    return genericDuration;
+  if (facts.duration === "unknown" && !askedSlots.has("duration")) {
+    return {
+      id: `fallback_duration_${questionCount + 1}`,
+      question: "How long has this issue been happening?",
+      answerChips: ["Started today", "A few days", "More than a week", "I'm not sure"],
+    };
   }
 
-  return {
-    id: `fallback_severity_${questionCount + 1}`,
-    question: "How disruptive or severe is this right now?",
-    answerChips: ["Mild", "Moderate", "Severe", "I'm not sure"],
-  };
+  if (facts.severity === "unknown" && !askedSlots.has("severity")) {
+    const question = "How noticeable is the impact right now?";
+    return {
+      id: `fallback_severity_${questionCount + 1}`,
+      question,
+      answerChips: normalizeAnswerChips([], {
+        questionText: question,
+        category: facts.category,
+        symptom: facts.symptom,
+      }),
+    };
+  }
+
+  return null;
 }
 
 function hasExplicitNoHouseholdNeeds(input: ExtractRequestInput): boolean {

@@ -400,7 +400,44 @@ function normalizeWarningSigns(rawSigns: unknown): string[] {
   return normalized.size > 0 ? Array.from(normalized) : ["unknown"];
 }
 
-function normalizeAnswerChips(rawChips: unknown): string[] {
+export type ClarificationSemanticSlot =
+  | "duration"
+  | "severity"
+  | "warning_signs"
+  | "symptom"
+  | "other";
+
+export function getClarificationSemanticSlot(value: string): ClarificationSemanticSlot {
+  const text = value.toLowerCase().replace(/[_-]+/g, " ");
+  if (/how long|since when|duration|how many days|how many weeks|when did .* start/.test(text)) {
+    return "duration";
+  }
+  if (/severity|how disruptive|how noticeable|impact right now|how bad|how much .* affect|how serious/.test(text)) {
+    return "severity";
+  }
+  if (/warning sign|burning smell|sparks|smoke|gas smell|exposed wiring|electrical hazard/.test(text)) {
+    return "warning_signs";
+  }
+  if (/what .* noticed|what .* happening|which symptom|what is the issue/.test(text)) {
+    return "symptom";
+  }
+  return "other";
+}
+
+export function normalizeAnswerChips(
+  rawChips: unknown,
+  context?: { questionText?: string; category?: string; symptom?: string }
+): string[] {
+  const slot = getClarificationSemanticSlot(context?.questionText ?? "");
+  if (slot === "severity" && context?.category === "ac" && context.symptom === "weak_cooling") {
+    return [
+      "A little less effective than usual",
+      "Cooling is noticeably reduced",
+      "Barely cooling at all",
+      "I'm not sure",
+    ];
+  }
+
   const cleaned = sanitizeStringArray(rawChips, 4, 80).filter(
     (chip) => chip.toLowerCase() !== "i'm not sure" && chip.toLowerCase() !== "i am not sure"
   );
@@ -473,17 +510,29 @@ export function normalizeAndValidateExtraction(
     const qObj = rawClarification.nextQuestion as Record<string, unknown>;
     const questionText =
       typeof qObj.question === "string" ? qObj.question.trim().slice(0, 240) : "";
-    const alreadyAsked = options.askedQuestions.some(
-      (asked) => asked.trim().toLowerCase() === questionText.toLowerCase()
+    const questionSlot = getClarificationSemanticSlot(
+      typeof qObj.id === "string" ? `${qObj.id} ${questionText}` : questionText
     );
-    if (questionText && !alreadyAsked) {
+    const askedSlots = options.askedQuestions.map(getClarificationSemanticSlot);
+    const alreadyAsked =
+      options.askedQuestions.some((asked) => asked.trim().toLowerCase() === questionText.toLowerCase()) ||
+      (questionSlot !== "other" && askedSlots.includes(questionSlot));
+    const factAlreadyKnown =
+      (questionSlot === "duration" && normalizedFacts.duration !== "unknown") ||
+      (questionSlot === "severity" && normalizedFacts.severity !== "unknown") ||
+      (questionSlot === "warning_signs" && !normalizedFacts.warningSigns.includes("unknown"));
+    if (questionText && !alreadyAsked && !factAlreadyKnown) {
       nextQuestion = {
         id:
           typeof qObj.id === "string" && qObj.id.trim()
             ? toSnakeToken(qObj.id).slice(0, 64) || `q_${options.askedQuestionsCount + 1}`
             : `q_${options.askedQuestionsCount + 1}`,
         question: questionText,
-        answerChips: normalizeAnswerChips(qObj.answerChips),
+        answerChips: normalizeAnswerChips(qObj.answerChips, {
+          questionText,
+          category,
+          symptom,
+        }),
         ...(typeof qObj.reason === "string" && qObj.reason.trim()
           ? { reason: qObj.reason.trim().slice(0, 180) }
           : {}),

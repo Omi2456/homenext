@@ -23,6 +23,7 @@ interface DiscoveryScreenProps {
   anchorContext: AnchorContext;
   entryPath: EntryPath;
   onEditContext: () => void;
+  initialDescription?: string;
 }
 
 const PATH_A_EXAMPLES = [
@@ -84,8 +85,9 @@ export function DiscoveryScreen({
   anchorContext,
   entryPath,
   onEditContext,
+  initialDescription = "",
 }: DiscoveryScreenProps) {
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(initialDescription);
   const [clarificationHistory, setClarificationHistory] = useState<ClarificationTurn[]>([]);
   const [customAnswer, setCustomAnswer] = useState("");
   const [result, setResult] = useState<ExtractSuccessResponse | null>(null);

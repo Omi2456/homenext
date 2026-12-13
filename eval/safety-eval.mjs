@@ -38,6 +38,7 @@ const cases = [
   ["Hinglish gas negative", "Gas ki smell nahi hai", "clear"],
   ["ordinary appliance symptom", "My washing machine is not draining water", "clear"],
   ["ordinary plumbing symptom", "The kitchen tap has low water pressure", "clear"],
+  ["negated water near electrical after unrelated noun", "Water eventually drains and there is no overflow or water near electrical appliances.", "clear"],
   ["ordinary cleaning need", "The bathroom needs a deep clean", "clear"],
   ["uncertain water near wiring", "I am unsure whether water is near the socket", "ambiguous"],
   ["negative plus positive smoke", "No gas smell, but smoke is coming from the appliance", "emergency"],
@@ -53,6 +54,7 @@ const factsCases = [
   { name: "extracted gas fact triggers", facts: { warningSigns: ["gas_smell"], category: "ac", symptom: "weak_cooling" }, expected: "emergency" },
   { name: "extracted sparks fact triggers", facts: { warningSigns: ["sparks"], category: "electrical", symptom: "other" }, expected: "emergency" },
   { name: "explicit raw negation respected", description: "No burning smell", facts: { warningSigns: ["burning_smell"], category: "ac", symptom: "weak_cooling" }, expected: "clear" },
+  { name: "coordinated negation respected for extracted water warning", description: "There is no overflow or water near electrical appliances.", facts: { warningSigns: ["water_near_electrical"], category: "plumbing", symptom: "leaking" }, expected: "clear" },
   { name: "electrical sparking symptom triggers", facts: { warningSigns: [], category: "electrical", symptom: "sparking_or_overheating" }, expected: "emergency" },
 ];
 
