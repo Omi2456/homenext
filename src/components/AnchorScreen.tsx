@@ -5,6 +5,7 @@ import { AboutPrivacyModal } from "@/components/AboutPrivacyModal";
 import { DiscoveryScreen } from "@/components/DiscoveryScreen";
 import { MyHomePanel } from "@/components/MyHomePanel";
 import { recordLocalEvent } from "@/lib/localEvents";
+import { DEMO_SCENARIOS, getPostServicePulse } from "@/lib/lifecyclePulse";
 import {
   MONTH_NAMES,
   getTodayLocalCalendarDate,
@@ -127,6 +128,7 @@ export function AnchorScreen() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [selectedEntryPath, setSelectedEntryPath] = useState<EntryPath | null>(null);
   const [step, setStep] = useState<"anchor" | "discovery">("anchor");
+  const [demoDescription, setDemoDescription] = useState("");
 
   const exactValidation = useMemo(() => {
     if (dateMethod !== "exact") return null;
@@ -243,6 +245,7 @@ export function AnchorScreen() {
 
   const liveContext = buildValidatedContext();
   const activeContext = selectedEntryPath ? liveContext : null;
+  const lifecyclePulse = getPostServicePulse(category, liveContext?.date);
 
   const handleSelectDateMethod = (nextMethod: DateMethod) => {
     setDateMethod(nextMethod);
@@ -275,9 +278,25 @@ export function AnchorScreen() {
       setSelectedEntryPath(null);
       return;
     }
+    setDemoDescription("");
     setSelectedEntryPath(path);
     recordLocalEvent(context.skipped ? "anchor_skipped" : "anchor_completed");
     setStep("discovery");
+  };
+
+  const handleDemoScenario = (scenario: (typeof DEMO_SCENARIOS)[number]) => {
+    const today = getTodayLocalCalendarDate();
+    const serviceDate = new Date(today.year, today.month - 1, today.day - scenario.daysAgo);
+    setCategory(scenario.category);
+    setDateMethod("exact");
+    setExactDay(String(serviceDate.getDate()));
+    setExactMonth(String(serviceDate.getMonth() + 1));
+    setExactYear(String(serviceDate.getFullYear()));
+    setSubmitAttempted(false);
+    setDemoDescription(scenario.description);
+    setSelectedEntryPath("attention");
+    setStep("discovery");
+    recordLocalEvent("demo_scenario_started");
   };
 
   return (
@@ -339,16 +358,44 @@ export function AnchorScreen() {
                     Your personal home guide
                   </span>
                   <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-                    A clearer next step<br className="hidden sm:block" /> for every home need.
+                    A little more care<br className="hidden sm:block" /> between service bookings.
                   </h2>
                   <p className="mt-3 max-w-lg text-sm leading-6 text-white/85 sm:text-base">
-                    Describe what you have noticed. Understand what matters, what can wait, and what to do next — with guidance grounded in your home context.
+                    Stay aware of what your home may need next. Check in after a service, notice emerging needs, and get grounded guidance when something needs attention.
                   </p>
                   <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium">
                     <span className="rounded-full bg-white/15 px-3 py-1.5">01 · Understand</span>
                     <span className="rounded-full bg-white/15 px-3 py-1.5">02 · Decide</span>
                     <span className="rounded-full bg-white/15 px-3 py-1.5">03 · Take action</span>
                   </div>
+                </div>
+              </section>
+              <section
+                aria-labelledby="demo-scenarios-heading"
+                className="rounded-2xl border border-[#DCE5FF] bg-white p-5 shadow-xs sm:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">Try HomeNext in seconds</p>
+                    <h3 id="demo-scenarios-heading" className="mt-1 text-base font-semibold text-[#14171F]">One-click demo scenarios</h3>
+                    <p className="mt-1 text-xs leading-5 text-[#5D6472]">Each scenario preloads a previous-service timeline and a customer description. These are illustrative examples, not real customer records.</p>
+                  </div>
+                  <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#2F5BEA]">DEMO MODE</span>
+                </div>
+                <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                  {DEMO_SCENARIOS.map((scenario) => (
+                    <button
+                      key={scenario.id}
+                      type="button"
+                      onClick={() => handleDemoScenario(scenario)}
+                      className="rounded-xl border border-[#E3E6EF] bg-[#F8FAFF] p-3 text-left transition hover:border-[#2F5BEA] hover:bg-[#EEF2FF] focus:outline-none focus:ring-2 focus:ring-[#2F5BEA]"
+                    >
+                      <span className="block text-sm font-semibold text-[#14171F]">{scenario.label}</span>
+                      <span className="mt-1 block text-xs leading-5 text-[#5D6472]">
+                        {scenario.id === "electrical-safety" ? "Test the safety-first flow." : "Explore a proactive post-service check-in."}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </section>
               <section
@@ -703,6 +750,32 @@ export function AnchorScreen() {
                 </p>
               )}
             </div>
+
+            {/* 90-day post-service lifecycle pulse */}
+            {lifecyclePulse && (
+              <section
+                aria-labelledby="post-service-pulse-heading"
+                data-testid="post-service-pulse"
+                className="mt-7 rounded-2xl border border-[#BFE7DC] bg-gradient-to-br from-[#F0FBF7] to-[#F7FAFF] p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-[#DDF5ED] px-3 py-1 text-[10px] font-bold tracking-wider text-[#116B59]">{lifecyclePulse.eyebrow}</span>
+                  <span className="text-xs font-semibold text-[#116B59]">{lifecyclePulse.elapsedDays} days since service</span>
+                </div>
+                <h3 id="post-service-pulse-heading" className="mt-3 text-base font-semibold text-[#14171F]">{lifecyclePulse.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-[#5D6472]">{lifecyclePulse.description}</p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                  {lifecyclePulse.items.map((item) => (
+                    <article key={item.title} className="rounded-xl border border-[#DCEDE7] bg-white/90 p-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#116B59]">{item.category}</p>
+                      <h4 className="mt-1 text-sm font-semibold text-[#14171F]">{item.title}</h4>
+                      <p className="mt-1 text-xs leading-5 text-[#5D6472]">{item.description}</p>
+                    </article>
+                  ))}
+                </div>
+                <p className="mt-3 text-[11px] leading-5 text-[#5D6472]">Optional observations only. HomeNext does not infer that a service is due, create a booking, or recommend work without a current need.</p>
+              </section>
+            )}
 
             {/* 3. Optional Home Details */}
             <div className="mt-7 border-t border-[#E3E6EF] pt-6">
