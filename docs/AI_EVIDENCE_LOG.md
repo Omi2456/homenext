@@ -79,18 +79,18 @@ Node emitted an experimental type-stripping warning and a module-type warning du
 | Extraction consistency across paraphrases | Not yet measured |
 | Semantic consistency across paraphrases | Not yet measured |
 | Context sensitivity across anchor/home context | Partially represented in decision cases; not a full AI pipeline metric |
-| Path B category selection and no-action | Seven deterministic routing checks are defined; fresh local execution still required |
+| Path B category selection and no-action | Eight deterministic routing and anchor-context checks are defined; fresh execution in CI is pending |
 | Multi-candidate Path B output (0–3 needs) | Multi-area flow implemented in code; live Groq extraction and independent result quality not yet validated |
 | LLM explanation quality and groundedness | Not yet measured as a representative evaluation set |
 | Explanation post-check and fallback rate | Code path exists; aggregate evaluation rate not yet measured |
 | Follow-up answer groundedness | Not yet measured end-to-end |
-| Full live end-to-end pipeline | Not yet evidenced by an executed integration test |
+| Mocked end-to-end pipeline | Six mocked-provider regression scenarios are defined for extraction, decisioning, explanation post-check/fallback, ambiguous safety, rate-limit fallback and emergency bypass; execution in CI pending |\n| Full live end-to-end pipeline | Not yet evidenced by an executed live-provider integration test |
 | Public deployment and incognito test | Not yet completed |
 | Responsive visual QA on deployed build | Not yet completed |
 
 ## 6. Path B scope and limitation to disclose
 
-Path B exposes 12 household areas and lets the customer select up to three in one answer. It then asks for a short description and runs a separate Groq extraction plus deterministic decision for each selected area. Results are ordered by deterministic urgency; the LLM cannot add categories or choose actions. If extraction does not return the selected category, the system falls back to unknown facts for that area rather than silently changing the category. The primary result receives the grounded AI explanation; secondary results are shown as action and urgency only to limit model calls. This multi-area path is implemented but not yet live-tested end to end. A selected area is not evidence of a fault, and the system may return cannot-assess when the description is insufficient.
+Path B exposes 12 household areas and lets the customer select up to three in one answer. When the anchor category is one of the explicitly mapped categories, the prompt also offers a customer-confirmed shortcut to check that same area and displays available elapsed-time and home-type context. Anchor history is context only; it is never treated as proof of a current need. It then asks for a short description and runs a separate Groq extraction plus deterministic decision for each selected area. Results are ordered by deterministic urgency; the LLM cannot add categories or choose actions. If extraction does not return the selected category, the system falls back to unknown facts for that area rather than silently changing the category. The primary result receives the grounded AI explanation; secondary results are shown as action and urgency only to limit model calls. This multi-area path is implemented but not yet live-tested end to end. A selected area is not evidence of a fault, and the system may return cannot-assess when the description is insufficient.
 
 ## 7. Provider and privacy behaviour
 
