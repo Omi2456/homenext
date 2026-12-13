@@ -46,7 +46,7 @@ function decideAc(
 ): TableDecision {
   const canAskMore = clarificationCount < maxQuestions;
 
-  if (facts.symptom === "unknown") {
+  if ((facts.symptom as string) === "unknown") {
     return canAskMore
       ? {
           urgency: "undetermined",
@@ -395,7 +395,7 @@ function decideApplianceOrGeneral(
   // when decision-critical context is still unknown. Ask while question budget remains.
   if (
     facts.category === "washing_machine" &&
-    facts.symptom !== "unknown" &&
+    (facts.symptom as string) !== "unknown" &&
     (facts.duration === "unknown" || facts.severity === "unknown") &&
     canAskMore
   ) {
