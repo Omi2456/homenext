@@ -31,3 +31,21 @@ The feature targets customer-side friction between a completed service and a pos
 - Test with unknown/omitted previous-service date; confirm no elapsed-day number is invented.
 - Test desktop and narrow mobile layouts.
 - Clear My Home and confirm the continuity hub returns to its empty state.
+
+
+## Service follow-through loop
+- Optional customer check-in asks whether the previous service resolved the need, partially resolved it, or the customer still needs help.
+- A resolved response creates no task. The customer may optionally add a separate household task.
+- Partial/unresolved responses allow the customer to save their own remaining concern to My Home.
+- This is a self-reported prototype check-in; it does not verify provider performance or service completion.
+
+## 30-day household action planner
+- Customers can assign their existing open My Home tasks to Week 1–4 or leave them unscheduled.
+- The planner never invents tasks, maintenance requirements or due dates.
+- Week allocations are stored locally in the current browser and are editable.
+- It is a personal organiser, not an automated schedule or booking calendar.
+
+## Additional manual QA
+- Select each follow-through outcome; verify resolved creates no task, partial/unresolved save only after the customer writes a note, and all choices remain optional.
+- Add several My Home tasks; allocate them across weeks, refresh the page and verify allocations persist.
+- Resolve/delete a task and confirm it no longer appears as an open planning item.
