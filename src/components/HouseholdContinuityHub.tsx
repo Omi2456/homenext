@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { saveHomeNeed, type HomeNeed } from "@/components/MyHomePanel";
 import { recordLocalEvent } from "@/lib/localEvents";
+import { HouseholdChatAssistant } from "@/components/HouseholdChatAssistant";
 
 const STORAGE_KEY = "homenext.my-home.v1";
 const CATEGORY_OPTIONS = ["Cleaning", "Plumbing", "Electrical", "AC", "Appliances", "Pest control", "Painting", "Other"] as const;
@@ -175,6 +176,8 @@ export function HouseholdContinuityHub({
           <span className="block">✓ Everything is fine</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">No task or service needed now</span>
         </button>
       </div>
+
+      <HouseholdChatAssistant openTasks={openNeeds.map((item) => item.title)} />
 
       {showComposer && (
         <div className="mt-4 rounded-xl border border-[#DCE5FF] bg-[#F8FAFF] p-4">
