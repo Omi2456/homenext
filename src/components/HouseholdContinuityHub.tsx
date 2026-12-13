@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { saveHomeNeed, type HomeNeed } from "@/components/MyHomePanel";
 import { recordLocalEvent } from "@/lib/localEvents";
 import { HouseholdChatAssistant } from "@/components/HouseholdChatAssistant";
+import { HouseholdFollowThrough } from "@/components/HouseholdFollowThrough";
+import { HouseholdActionPlanner } from "@/components/HouseholdActionPlanner";
 
 const STORAGE_KEY = "homenext.my-home.v1";
 const CATEGORY_OPTIONS = ["Cleaning", "Plumbing", "Electrical", "AC", "Appliances", "Pest control", "Painting", "Other"] as const;
@@ -177,6 +179,8 @@ export function HouseholdContinuityHub({
         </button>
       </div>
 
+      <HouseholdFollowThrough previousServiceLabel={previousServiceLabel} onAddTask={() => { setShowComposer(true); setFineForNow(false); }} />
+      <HouseholdActionPlanner onOpenMyHome={onOpenMyHome} />
       <HouseholdChatAssistant openTasks={openNeeds.map((item) => item.title)} />
 
       {showComposer && (
