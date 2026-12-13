@@ -296,7 +296,6 @@ export function AnchorScreen() {
     setDemoDescription(scenario.description);
     setSelectedEntryPath("attention");
     setStep("discovery");
-    recordLocalEvent("demo_scenario_started");
   };
 
   return (
