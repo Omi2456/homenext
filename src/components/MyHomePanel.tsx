@@ -61,8 +61,13 @@ export function saveHomeNeed(input: Pick<HomeNeed, "title" | "category" | "nextS
   return saved;
 }
 
+function localToday(): string {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 function isDue(item: HomeNeed): boolean {
-  return Boolean(item.revisitDate) && item.revisitDate <= new Date().toISOString().slice(0, 10);
+  return Boolean(item.revisitDate) && item.revisitDate <= localToday();
 }
 
 export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -84,7 +89,7 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
 
   const dueCount = useMemo(() => items.filter((item) => item.status !== "resolved" && isDue(item)).length, [items]);
   const overview = useMemo(
-    () => getHomeOverviewCounts(items, new Date().toISOString().slice(0, 10)),
+    () => getHomeOverviewCounts(items, localToday()),
     [items]
   );
 
