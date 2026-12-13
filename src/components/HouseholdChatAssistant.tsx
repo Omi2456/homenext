@@ -126,12 +126,12 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
       <div className="max-h-[340px] space-y-3 overflow-y-auto bg-[#FBFCFF] p-4" aria-live="polite">
         {messages.map((message, index) => (
           <div key={index} className={message.role === "user" ? "flex justify-end" : "flex justify-start"}>
-            <div className={message.role === "user" ? "max-w-[88%] rounded-2xl rounded-br-sm bg-[#2F5BEA] px-3.5 py-2.5 text-sm leading-5 text-white" : "max-w-[88%] rounded-2xl rounded-bl-sm border border-[#E3E6EF] bg-white px-3.5 py-2.5 text-sm leading-5 text-[#303747]"}>
+            <div className={message.role === "user" ? "hn-chat-bubble max-w-[88%] rounded-2xl rounded-br-sm bg-[#2F5BEA] px-3.5 py-2.5 text-sm leading-5 text-white" : "hn-chat-bubble max-w-[88%] rounded-2xl rounded-bl-sm border border-[#E3E6EF] bg-white px-3.5 py-2.5 text-sm leading-5 text-[#303747]"}>
               {message.content}
             </div>
           </div>
         ))}
-        {loading && <p className="text-xs text-[#687184]">HomeNext is thinking…</p>}
+        {loading && <p className="text-xs text-[#687184]">HomeNext is thinking<span className="hn-thinking-dot" /><span className="hn-thinking-dot" /><span className="hn-thinking-dot" /></p>}
       </div>
 
       {messages.length === 1 && (
