@@ -107,6 +107,7 @@ export function HouseholdContinuityHub({
     ].join("\n");
     try {
       await navigator.clipboard.writeText(brief);
+      recordLocalEvent("service_brief_copied");
       setMessage("Service brief copied. You can edit it before sharing.");
     } catch {
       setMessage("Clipboard access is unavailable in this browser. Open My Home to review the task details.");
@@ -218,7 +219,10 @@ export function HouseholdContinuityHub({
                   <p className="text-sm font-semibold text-[#14171F]">{item.title}</p>
                   <p className="mt-0.5 text-xs text-[#5D6472]">{item.category} · {item.status === "in_progress" ? "In progress" : "Planned"}{item.revisitDate ? ` · Revisit ${item.revisitDate}` : ""}</p>
                 </div>
-                <button type="button" onClick={() => void copyBrief(item)} className="rounded-lg border border-[#DCE5FF] bg-[#F4F7FF] px-3 py-2 text-xs font-semibold text-[#2F5BEA]">Copy service brief</button>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => void copyBrief(item)} className="rounded-lg border border-[#DCE5FF] bg-[#F4F7FF] px-3 py-2 text-xs font-semibold text-[#2F5BEA]">Copy service brief</button>
+                  <a href="https://www.urbancompany.com/" target="_blank" rel="noreferrer" onClick={() => recordLocalEvent("urban_company_cta_clicked")} className="rounded-lg bg-[#2F5BEA] px-3 py-2 text-xs font-semibold text-white">Explore Urban Company</a>
+                </div>
               </article>
             ))}
           </div>
