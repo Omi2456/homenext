@@ -861,7 +861,7 @@ export function DiscoveryScreen({
                   <p className="mt-1 text-sm text-[#5D6472]">{need.explanation.summary}</p>
                 )}
                 <p className="mt-2 text-xs text-[#5D6472]">
-                  {need.explanation?.source === "llm" ? "AI-written & post-checked" : "Approved template / safe fallback"}
+                  {need.explanation ? (need.explanation.source === "llm" ? "AI-written & post-checked" : "Approved template / safe fallback") : "Deterministic action; no separate explanation generated for this secondary area"}
                 </p>
               </article>
             ))}
