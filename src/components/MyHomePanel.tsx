@@ -159,6 +159,22 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
           </section>
         )}
 
+        {ready && items.length > 0 && (
+          <section aria-label="Household progress" className="mt-4 rounded-2xl border border-[#CDEDE5] bg-gradient-to-r from-[#EAF8F3] via-white to-[#EEF2FF] p-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#116B59]">Your household progress</p>
+                <p className="mt-1 text-lg font-semibold text-slate-900">{overview.resolved} of {overview.tracked} tasks completed</p>
+              </div>
+              <span className="rounded-full bg-white px-3 py-1 text-sm font-bold text-[#116B59]">{Math.round((overview.resolved / overview.tracked) * 100)}%</span>
+            </div>
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#0E8F7E] to-[#2F5BEA] transition-all duration-700" style={{ width: `${(overview.resolved / overview.tracked) * 100}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-slate-600">{overview.pending} to do · {overview.inProgress} in progress · {overview.due} due to revisit</p>
+          </section>
+        )}
+
         {ready && items.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-[#C8D2E8] bg-white p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2F5BEA]/10 text-xl text-[#2F5BEA]">⌂</div>
@@ -181,22 +197,21 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
                 <p className="mt-3 text-sm text-slate-600">{item.nextStep}</p>
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_auto]">
                   <label className="text-xs text-slate-600">Revisit date
-                    <input aria-label={`Revisit date for ${item.title}`} type="date" value={item.revisitDate} onChange={(event) => update(item.id, { revisitDate: event.target.value })} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900" />
+                    <input aria-label={`Revisit date for ${item.title}`} type="date" value={item.revisitDate} onChange={(event) => update(item.id, { revisitDate: event.target.value }, event.target.value ? "🔔 Revisit alert date saved" : "Revisit alert removed")} className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900" />
                   </label>
                   <label className="text-xs text-slate-600">Status
-                    <select aria-label={`Status for ${item.title}`} value={item.status} onChange={(event) => update(item.id, { status: event.target.value as HomeNeedStatus }, "Task status updated") } className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900">
+                    <select aria-label={`Status for ${item.title}`} value={item.status} onChange={(event) => update(item.id, { status: event.target.value as HomeNeedStatus }, event.target.value === "resolved" ? "🎉 Household task completed!" : "✅ Task status updated") } className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-900">
                       <option value="pending">To do</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option>
                     </select>
                   </label>
                   <button type="button" onClick={() => persist(items.filter((entry) => entry.id !== item.id), "Task deleted from My Home")} className="self-end rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:border-red-300 hover:text-red-700">Delete</button>
                 </div>
-                {item.status !== "resolved" && isDue(item) && <p className="mt-2 text-xs font-medium text-[#9A6415]">Due now · Revisit this household need</p>}
+                {item.status !== "resolved" && isDue(item) && <p className="mt-2 rounded-lg bg-[#FFF8E8] px-3 py-2 text-xs font-semibold text-[#9A6415]">🔔 Due now · Revisit this household need</p>}
               </article>
             ))}
             <button type="button" onClick={() => { if (window.confirm("Clear every saved item from My Home on this device?")) persist([], "My Home list cleared"); }} className="text-sm text-[#9B3D3D] underline underline-offset-2">Clear all saved items</button>
           </div>
         )}
-        {toast && ready && items.length === 0 && <div role="status" aria-live="polite" className="hn-toast-pop mt-4 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59]">{toast}</div>}
         {toast && <div role="status" aria-live="polite" className="hn-toast-pop mt-4 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59] shadow-md">{toast}</div>}
         <p className="mt-5 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500">My Home is optional and device-local. It does not create reminders, contact a provider, or book a service. Clearing browser data may remove this list.</p>
       </section>
