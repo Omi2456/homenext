@@ -182,7 +182,7 @@ The isolated branch `feat/household-continuity-hub` adds a customer-facing conti
 - Household task capture with category, optional note and 7/15/30-day or later revisit preference.
 - Revisit dates are surfaced in-app when the customer returns; no push notification, background reminder, SMS or email is claimed.
 - Open and due-to-revisit counts, linked to the existing browser-local My Home list.
-- A copyable provider-neutral service brief based only on the customer's saved task details. No diagnosis, availability, price or booking is claimed.
+- A copyable provider-neutral service brief based only on the customer's saved task details, plus a generic Urban Company homepage link for customer-led exploration. No category-specific deep link, diagnosis, availability, price or booking is claimed.
 - "Everything is fine" remains a valid no-task/no-service outcome.
 
 **Validation status:** implementation has been committed to the isolated feature branch. Typecheck, offline evaluation, production build, preview deployment and browser interaction tests must pass before this feature is described as verified. The UI is not evidence of a repeat-booking lift. See `docs/HOUSEHOLD_CONTINUITY_HUB.md` for manual QA and limitations.
