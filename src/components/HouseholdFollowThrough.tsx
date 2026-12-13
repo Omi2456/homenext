@@ -52,10 +52,10 @@ export function HouseholdFollowThrough({ previousServiceLabel, onAddTask }: { pr
   };
 
   return (
-    <section className="mt-5 rounded-2xl border border-[#DCE5FF] bg-white p-4 sm:p-5" aria-labelledby="followthrough-title" data-testid="service-followthrough">
+    <section className="mt-5 rounded-2xl border border-[#F1D7A8] bg-gradient-to-br from-[#FFF7E8] via-white to-[#FFF9F0] p-4 sm:p-5" aria-labelledby="followthrough-title" data-testid="service-followthrough">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#0E8F7E]">Close the loop</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#A66A16]">Close the loop</p>
           <h4 id="followthrough-title" className="mt-1 text-base font-semibold text-[#14171F]">How did your last service work out?</h4>
           <p className="mt-1 text-xs leading-5 text-[#687184]">{previousServiceLabel ? `Thinking about your ${previousServiceLabel} service — ` : ""}your feedback helps you decide what, if anything, to do next.</p>
         </div>
