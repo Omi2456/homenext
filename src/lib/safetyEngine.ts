@@ -142,6 +142,12 @@ function classifyClauseMatch(
   const before = clause.slice(0, matchIndex);
   const after = clause.slice(matchIndex + matchLength);
 
+  // A leading negator scopes across comma-separated lists ("no sparks, smoke
+  // or burning smell"). Adversative conjunctions are split into separate clauses.
+  if (/^\\s*(?:no|neither|without|none|zero|nahi|nahin)\\b/i.test(clause)) {
+    return "negated";
+  }
+
   if (DOUBLE_NEGATIVE_PRESENT_REGEX.test(before)) {
     return "detected";
   }
