@@ -54,7 +54,7 @@ The current evaluation command runs three offline suites: (1) 39 raw-text and ex
 
 ## Rate limits and fallbacks
 
-Groq rate limits depend on the account, model and current provider limits. A rate-limit response (HTTP 429) is handled by returning an approved deterministic explanation template rather than repeatedly retrying the request. The app also uses approved templates when the provider is unavailable, the request times out, output validation fails, or the explanation post-check rejects generated content. Do not assume a fixed request-per-minute allowance; check the current limits shown in the Groq account.
+Groq rate limits depend on the account, model and current provider limits. **Observed rate-limit evidence:** no live HTTP 429 event has been recorded in the committed validation evidence, so no account-specific limit or observed rate-limit frequency is claimed. **Implemented behaviour:** an extraction request that receives HTTP 429 returns a retryable, user-facing rate-limit error; it does not fabricate facts. An explanation request that receives HTTP 429 uses the approved deterministic explanation template. The same approved template is used when explanation generation times out, is unavailable, returns invalid output or fails the post-check. No alternate fallback model is configured or claimed as tested. Do not assume a fixed request-per-minute allowance; check the current limits shown in the Groq account.
 
 ## Deployment checklist
 
