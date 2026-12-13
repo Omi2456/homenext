@@ -827,6 +827,48 @@ export function DiscoveryScreen({
           </section>
         )}
 
+      {/* Additional independently assessed Path B needs */}
+      {entryPath === "not_sure" && result?.pathBNeeds && result.pathBNeeds.length > 1 && (
+        <section
+          aria-labelledby="additional-needs-heading"
+          data-testid="path-b-additional-needs"
+          className="rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-xs sm:p-7"
+        >
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
+            Your other selected areas
+          </p>
+          <h3 id="additional-needs-heading" className="mt-1 text-base font-semibold text-[#14171F]">
+            We assessed {result.pathBNeeds.length} areas separately
+          </h3>
+          <p className="mt-1 text-sm text-[#5D6472]">
+            Each next step is based on the facts extracted for that area. A selected area is not automatically a service recommendation.
+          </p>
+          <div className="mt-4 space-y-3">
+            {result.pathBNeeds.slice(1).map((need) => (
+              <article key={need.facts.category} className="rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-sm font-semibold text-[#14171F]">
+                    {getKnowledgeBaseEntry(need.facts.category).displayName}
+                  </h4>
+                  <span className="rounded-full border border-[#DCE5DF] bg-white px-3 py-1 text-xs text-[#5D6472]">
+                    {URGENCY_LABELS[need.decision.urgency]}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm font-medium text-[#14171F]">
+                  {ACTION_LABELS[need.decision.primaryAction]}
+                </p>
+                {need.explanation && (
+                  <p className="mt-1 text-sm text-[#5D6472]">{need.explanation.summary}</p>
+                )}
+                <p className="mt-2 text-xs text-[#5D6472]">
+                  {need.explanation?.source === "llm" ? "AI-written & post-checked" : "Approved template / safe fallback"}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Extracted Facts Output */}
       {result && (
         <section
