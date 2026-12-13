@@ -14,6 +14,7 @@ on:
       - fix/path-b-no-action-and-safety
       - ui/redesign
       - feat/proactive-90-day-lifecycle
+      - feat/household-continuity-hub
 
 permissions:
   contents: read
