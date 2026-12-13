@@ -110,8 +110,8 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
   };
 
   return (
-    <section aria-labelledby="household-chat-title" className="mt-5 overflow-hidden rounded-2xl border border-[#DCE5FF] bg-white shadow-sm" data-testid="household-chat-assistant">
-      <div className="border-b border-[#E7ECF8] bg-gradient-to-r from-[#F3F6FF] to-[#F0FBF7] px-4 py-4 sm:px-5">
+    <section aria-labelledby="household-chat-title" className="mt-5 overflow-hidden rounded-2xl border border-[#C9D9FF] bg-gradient-to-b from-white to-[#F6F8FF] shadow-sm" data-testid="household-chat-assistant">
+      <div className="border-b border-[#E7ECF8] bg-gradient-to-r from-[#EAF0FF] via-[#F5F2FF] to-[#EAF8F3] px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2F5BEA] text-lg text-white">✦</div>
           <div>
