@@ -40,7 +40,7 @@ function writeItems(items: HomeNeed[]): boolean {
   }
 }
 
-export function saveHomeNeed(input: Pick<HomeNeed, "title" | "category" | "nextStep">): boolean {
+export function saveHomeNeed(input: Pick<HomeNeed, "title" | "category" | "nextStep"> & { revisitDate?: string }): boolean {
   if (typeof window === "undefined") return false;
   const items = readItems();
   const duplicate = items.some((item) =>
@@ -54,9 +54,11 @@ export function saveHomeNeed(input: Pick<HomeNeed, "title" | "category" | "nextS
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     status: "pending",
     createdAt: new Date().toISOString(),
-    revisitDate: "",
+    revisitDate: input.revisitDate ?? "",
   };
-  return writeItems([next, ...items]);
+  const saved = writeItems([next, ...items]);
+  if (saved) window.dispatchEvent(new Event("homenext:needs-updated"));
+  return saved;
 }
 
 function isDue(item: HomeNeed): boolean {
@@ -77,6 +79,7 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
   const persist = (next: HomeNeed[]) => {
     setItems(next);
     writeItems(next);
+    window.dispatchEvent(new Event("homenext:needs-updated"));
   };
 
   const dueCount = useMemo(() => items.filter((item) => item.status !== "resolved" && isDue(item)).length, [items]);
