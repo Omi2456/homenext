@@ -358,7 +358,7 @@ export function DiscoveryScreen({
         <p className="mt-1 text-sm text-[#5D6472]">
           {entryPath === "attention"
             ? "Share what you noticed in your own words. No category dropdown is required."
-            : "Add an optional note below, or start directly so we can ask up to three short questions."}
+            : "If you already know what is bothering you, describe it here. Otherwise leave it blank and we’ll guide you through up to three short questions."}
         </p>
 
         {/* Example Prompts */}
@@ -393,7 +393,7 @@ export function DiscoveryScreen({
             >
               {entryPath === "attention"
                 ? "Your description"
-                : "Optional note"}
+                : "What have you noticed? (Optional)"}
             </label>
             <span
               data-testid="description-char-count"
@@ -420,7 +420,7 @@ export function DiscoveryScreen({
             placeholder={
               entryPath === "attention"
                 ? "For example: My bedroom AC has been blowing warm air for 3 days..."
-                : "Optional: mention any rooms, appliances, or seasonal changes on your mind..."
+                : "For example: The kitchen tap drips, or the AC is not cooling. Leave blank if you are unsure."
             }
             className="mt-2 w-full rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] p-3.5 text-sm leading-relaxed text-[#14171F] placeholder:text-[#5D6472]/70 focus:border-[#0F7B5A] focus:outline-none disabled:bg-[#F0F5F1]"
           />
@@ -634,6 +634,26 @@ export function DiscoveryScreen({
         </section>
       )}
 
+
+      {/* Plain-language result overview */}
+      {result?.decision && result.clarification.isComplete && (
+        <section aria-live="polite" data-testid="result-overview-card" className="result-reveal overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-white via-emerald-50 to-teal-50 p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-800">Your HomeNext result</p>
+            <span className="rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-xs font-semibold text-emerald-800">Assessment complete</span>
+          </div>
+          <h2 className="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{ACTION_LABELS[result.decision.primaryAction]}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-700">{result.explanation?.summary ?? "We have understood the information you shared. Review the next step below."}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-white bg-white/85 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Area</p><p className="mt-1 text-sm font-semibold text-slate-900">{getKnowledgeBaseEntry(result.facts.category).displayName}</p></div>
+            <div className="rounded-xl border border-white bg-white/85 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">What we picked up</p><p className="mt-1 text-sm font-semibold text-slate-900">{formatToken(result.facts.symptom)}</p></div>
+            <div className="rounded-xl border border-white bg-white/85 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Urgency</p><p className="mt-1 text-sm font-semibold text-slate-900">{URGENCY_LABELS[result.decision.urgency]}</p></div>
+          </div>
+          <p className="mt-4 text-xs leading-5 text-slate-600">This is a decision guide, not a diagnosis. The recommended action is selected by HomeNext’s rule-based decision engine; AI helps interpret and explain your description.</p>
+          <a href="#decision-summary-card" className="mt-4 inline-flex items-center rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2">See why this is recommended ↓</a>
+        </section>
+      )}
+
       {/* Deterministic Decision & Grounded Explanation (Slice 3) */}
       {result?.decision &&
         result.decision.primaryAction !== "ask_more" &&
@@ -772,7 +792,7 @@ export function DiscoveryScreen({
                 <span>
                   {result.explanation.source === "llm"
                     ? "Explanation: AI-written & post-checked"
-                    : "Explanation: Approved template fallback"}
+                    : "Pre-approved explanation · AI response unavailable or not verified"}
                 </span>
                 <span>
                   Action code: {result.decision.primaryAction}
@@ -879,16 +899,16 @@ export function DiscoveryScreen({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE5DF] pb-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
-                Structured extraction
+                What HomeNext understood
               </p>
               <h3 className="mt-0.5 text-base font-semibold text-[#14171F]">
                 {result.clarification.isComplete
-                  ? "Discovery facts ready"
+                  ? "Information picked up from your note"
                   : "Facts understood so far"}
               </h3>
             </div>
             <span className="rounded-lg border border-[#DCE5DF] bg-[#F0F5F1] px-2.5 py-1 text-xs text-[#5D6472]">
-              Confidence: {formatToken(result.facts.confidence)}
+              Understanding confidence: {formatToken(result.facts.confidence)}
             </span>
           </div>
 
@@ -896,19 +916,13 @@ export function DiscoveryScreen({
             <div>
               <dt className="text-xs text-[#5D6472]">Category</dt>
               <dd className="mt-0.5 font-medium text-[#14171F]">
-                {formatToken(result.facts.category)}{" "}
-                <span className="text-xs font-normal text-[#5D6472]">
-                  ({result.facts.category})
-                </span>
+                {getKnowledgeBaseEntry(result.facts.category).displayName}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-[#5D6472]">Symptom</dt>
               <dd className="mt-0.5 font-medium text-[#14171F]">
-                {formatToken(result.facts.symptom)}{" "}
-                <span className="text-xs font-normal text-[#5D6472]">
-                  ({result.facts.symptom})
-                </span>
+                {formatToken(result.facts.symptom)}
               </dd>
             </div>
             <div>
