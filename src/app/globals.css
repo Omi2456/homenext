@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #EEF0EC;
+  --bg-canvas: #F5F7F5;
   --bg-surface: #FFFFFF;
   --text-primary: #14171F;
   --text-secondary: #5D6472;
-  --border-subtle: #DADDD5;
-  --accent-primary: #2F5BEA;
+  --border-subtle: #DCE5DF;
+  --accent-primary: #0F7B5A;
+  --accent-soft: #E6F2EC;
+  --surface-muted: #F0F5F1;
 }
 
 html,
@@ -16,4 +18,58 @@ body {
   font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+
+/* HomeNext: subtle, accessible motion and warmer product surfaces */
+:root {
+  --bg-canvas: #f3f6f2;
+  --bg-surface: #ffffff;
+  --text-primary: #17231f;
+  --text-secondary: #5d6b64;
+  --border-subtle: #d9e5dc;
+  --accent-primary: #13795b;
+  --accent-soft: #e6f4ec;
+  --surface-muted: #f0f6f1;
+  --accent-warm: #e6a45c;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 8% 0%, rgba(19, 121, 91, 0.08), transparent 34rem),
+    radial-gradient(ellipse at 96% 12%, rgba(230, 164, 92, 0.09), transparent 28rem);
+  background-attachment: fixed;
+}
+
+button, a, input, textarea, select {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+button:not(:disabled):active, a:active {
+  transform: translateY(1px);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(19, 121, 91, 0.35);
+  outline-offset: 2px;
+}
+
+.result-reveal {
+  animation: homenext-result-in 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes homenext-result-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -97,6 +97,23 @@ export function buildApprovedTemplateExplanation(params: {
     };
   }
 
+  if (decision.primaryAction === "no_action_needed") {
+    return {
+      summary: "You indicated that nothing in your home needs attention right now. No service action is needed based on what you shared.",
+      whatMightBeHappening: "No current household issue was reported, so there is no problem to diagnose.",
+      whyThisStep: "Taking no action is the appropriate outcome when you have confirmed that nothing needs attention.",
+      whyNotAlternatives: "Arranging a service without a current concern could create unnecessary work.",
+      whatToObserveOrPrepare: ["You can return to HomeNext if you notice a new issue or want to check a specific household need later."],
+      questionsForProvider: [],
+      cannotDetermineRemotely: [],
+      source: "template_fallback",
+      fallbackReason: params.fallbackReason ?? "not_applicable",
+      postCheckPassed: true,
+      postCheckViolations: params.postCheckViolations,
+      model: params.model,
+    };
+  }
+
   const possibilities =
     symptomInfo?.nonDiagnosticPossibilities[0] ??
     "There are several possible mechanical, setting, or upkeep reasons that cannot be confirmed without an on-site check.";
@@ -121,13 +138,6 @@ export function buildApprovedTemplateExplanation(params: {
         "With mild, short-lived symptoms and no warning signs, observing performance briefly helps confirm whether the issue settles or persists.";
       whyNotAlternatives =
         "Immediate professional intervention is not justified while symptoms remain mild and recent.";
-      whatToObserve = kb.monitoringGuidance;
-      break;
-    case "no_action_needed":
-      whyThisStep =
-        "Based on the details provided, no immediate service action is needed right now.";
-      whyNotAlternatives =
-        "Scheduling work without a clear ongoing issue would be unnecessary.";
       whatToObserve = kb.monitoringGuidance;
       break;
     case "society_or_landlord":
@@ -229,9 +239,19 @@ export async function generateExplanation(params: {
 
   const apiKey = process.env.GROQ_API_KEY?.trim();
   const model = process.env.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL;
+  const fallback = (params: Parameters<typeof buildApprovedTemplateExplanation>[0]) => {
+    console.warn(JSON.stringify({
+      event: "explanation_fallback",
+      reason: params.fallbackReason ?? "unspecified",
+      model,
+      postCheckViolations: params.postCheckViolations ?? [],
+    }));
+    return buildApprovedTemplateExplanation(params);
+  };
+
 
   if (!apiKey) {
-    return buildApprovedTemplateExplanation({
+    return fallback({
       facts,
       decision,
       safety,
@@ -311,7 +331,7 @@ export async function generateExplanation(params: {
     });
 
     if (response.status === 429) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -321,7 +341,8 @@ export async function generateExplanation(params: {
     }
 
     if (!response.ok) {
-      return buildApprovedTemplateExplanation({
+      console.warn(JSON.stringify({ event: "explanation_provider_http_error", status: response.status, model }));
+      return fallback({
         facts,
         decision,
         safety,
@@ -335,7 +356,7 @@ export async function generateExplanation(params: {
     };
     const rawContent = rawBody?.choices?.[0]?.message?.content;
     if (!rawContent) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -347,7 +368,7 @@ export async function generateExplanation(params: {
     const parsedJson = JSON.parse(stripJsonFences(rawContent)) as unknown;
     const validated = ExplanationContentSchema.safeParse(parsedJson);
     if (!validated.success) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -373,7 +394,7 @@ export async function generateExplanation(params: {
     });
 
     if (!postCheck.passed) {
-      return buildApprovedTemplateExplanation({
+      return fallback({
         facts,
         decision,
         safety,
@@ -391,7 +412,7 @@ export async function generateExplanation(params: {
     };
   } catch (err) {
     const isTimeout = err instanceof Error && err.name === "AbortError";
-    return buildApprovedTemplateExplanation({
+    return fallback({
       facts,
       decision,
       safety,
@@ -410,6 +431,26 @@ export async function generateFollowUpAnswer(params: {
   question: string;
 }): Promise<FollowUpAnswerResult> {
   const { facts, decision, safetyStatus, question } = params;
+
+  // Safety states must never be answered by a generative model.
+  if (safetyStatus === "emergency") {
+    return {
+      answer: "Stay away from the affected appliance and area. Do not attempt repairs. Switch off power only if the main switch is dry, unobstructed, and safe to reach. If there is immediate danger, leave the area and contact local emergency services or your utility provider from a safe location. HomeNext cannot verify local emergency contact details.",
+      source: "template_fallback",
+      fallbackReason: "safety_bypass",
+      postCheckPassed: true,
+    };
+  }
+
+  if (safetyStatus === "ambiguous") {
+    return {
+      answer: "A possible safety warning sign has not yet been ruled out. Stay away from the affected area and do not attempt repairs or ordinary checks. Please answer the safety confirmation question. If there is immediate danger, move to safety and contact local emergency services or your utility provider from a safe location.",
+      source: "template_fallback",
+      fallbackReason: "safety_bypass",
+      postCheckPassed: true,
+    };
+  }
+
   const kb = getKnowledgeBaseEntry(facts.category);
 
   const fallback = (

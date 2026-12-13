@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { formatLocalEventExport, getLocalEventCounts, LOCAL_EVENT_NAMES, type LocalEventCounts } from "@/lib/localEvents";
 
 interface AboutPrivacyModalProps {
   open: boolean;
@@ -8,6 +9,16 @@ interface AboutPrivacyModalProps {
 }
 
 export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
+  const [eventCounts, setEventCounts] = useState<LocalEventCounts>(() => getLocalEventCounts());
+  const [exportStatus, setExportStatus] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setEventCounts(getLocalEventCounts());
+      setExportStatus("");
+    }
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -33,12 +44,12 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="about-privacy-title"
-        className="w-full max-w-md rounded-2xl border border-[#DADDD5] bg-[#FFFFFF] p-6 text-[#14171F] shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-[#DCE5DF] bg-[#FFFFFF] p-6 text-[#14171F] shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#2F5BEA]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#0F7B5A]">
               HomeNext
             </p>
             <h2
@@ -52,7 +63,7 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close About and Privacy modal"
-            className="rounded-lg border border-[#DADDD5] px-2.5 py-1 text-sm font-medium text-[#5D6472] transition-colors hover:bg-[#EEF0EC] hover:text-[#14171F]"
+            className="rounded-lg border border-[#DCE5DF] px-2.5 py-1 text-sm font-medium text-[#5D6472] transition-colors hover:bg-[#F5F7F5] hover:text-[#14171F]"
           >
             Close
           </button>
@@ -76,11 +87,44 @@ export function AboutPrivacyModal({ open, onClose }: AboutPrivacyModalProps) {
           </p>
         </div>
 
+
+        <section className="mt-5 rounded-xl border border-[#DCE5DF] bg-[#F0F5F1] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-[#14171F]">Anonymous usage summary</h3>
+              <p className="mt-0.5 text-xs text-[#5D6472]">Aggregate event counts stored only in this browser.</p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(formatLocalEventExport());
+                  setExportStatus("Aggregate summary copied.");
+                } catch {
+                  setExportStatus("Clipboard unavailable. You can still review the counts above.");
+                }
+              }}
+              className="rounded-lg border border-[#0F7B5A] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F7B5A]"
+            >
+              Copy summary
+            </button>
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+            {LOCAL_EVENT_NAMES.map((name) => (
+              <div key={name} className="flex items-center justify-between gap-2 text-xs">
+                <dt className="text-[#5D6472]">{name.split("_").join(" ")}</dt>
+                <dd className="font-semibold tabular-nums text-[#14171F]">{eventCounts[name]}</dd>
+              </div>
+            ))}
+          </dl>
+          {exportStatus && <p role="status" className="mt-2 text-xs text-[#0F7B5A]">{exportStatus}</p>}
+        </section>
+
         <div className="mt-6 flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[#2F5BEA] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2549C2]"
+            className="rounded-xl bg-[#0F7B5A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0A654A]"
           >
             Got it
           </button>
