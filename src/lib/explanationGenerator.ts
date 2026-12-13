@@ -15,7 +15,7 @@ const GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completio
 const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
 const EXPLANATION_TIMEOUT_MS = 15_000;
 
-function normalizeModelStringList(value: unknown): unknown {
+export function normalizeModelStringList(value: unknown): unknown {
   if (typeof value === "string") {
     const cleaned = value.trim();
     return cleaned ? [cleaned] : [];
