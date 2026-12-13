@@ -70,7 +70,7 @@ async function main() {
       answer: "Something is not working properly",
     },
     {
-      question: "Which part of your home would you like to check?",
+      question: "Which areas would you like to check? You can list up to three, separated by commas.",
       answer: "AC",
     },
   ]);
