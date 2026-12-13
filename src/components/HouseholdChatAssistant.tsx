@@ -1,11 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { saveHomeNeed } from "@/components/MyHomePanel";
 import { recordLocalEvent } from "@/lib/localEvents";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type SuggestedTask = { title: string; category: string; note: string };
+
+const CHAT_STORAGE_KEY = "homenext.chat.v1";
+
+function readSavedMessages(): ChatMessage[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CHAT_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is ChatMessage =>
+      item && (item.role === "user" || item.role === "assistant") && typeof item.content === "string"
+    ).slice(-30);
+  } catch { return []; }
+}
 
 const STARTERS = [
   "I have a few household tasks I keep postponing.",
@@ -20,15 +34,29 @@ function dateAfter(days: number): string {
 }
 
 export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", content: "Hi! I'm your HomeNext household assistant. Tell me what's on your mind — a task you've been postponing, something you'd like to plan, or simply that everything is fine." },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const saved = readSavedMessages();
+    return saved.length ? saved : [
+      { role: "assistant", content: "Hi! I'm your HomeNext household assistant. Tell me what's on your mind — a task you've been postponing, something you'd like to plan, or simply that everything is fine." },
+    ];
+  });
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [suggestedTask, setSuggestedTask] = useState<SuggestedTask | null>(null);
   const [reminder, setReminder] = useState("15");
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    try { window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-30))); } catch { /* Chat history is optional if browser storage is unavailable. */ }
+  }, [messages]);
+
+  const clearConversation = () => {
+    const initial: ChatMessage[] = [{ role: "assistant", content: "Conversation cleared. What would you like help organising around your home?" }];
+    setMessages(initial);
+    setSuggestedTask(null);
+    setError("");
+  };
 
   const send = async (text: string) => {
     const clean = text.trim();
@@ -90,7 +118,7 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2F5BEA]">HomeNext assistant</p>
             <h3 id="household-chat-title" className="text-base font-semibold text-[#14171F]">Let's talk about your home</h3>
           </div>
-          <span className="ml-auto rounded-full border border-[#BDE9D9] bg-white px-2.5 py-1 text-[10px] font-medium text-[#116B59]">Conversational help</span>
+          <div className="ml-auto flex items-center gap-2"><button type="button" onClick={clearConversation} className="text-[10px] font-medium text-[#5D6472] underline">Clear chat</button><span className="rounded-full border border-[#BDE9D9] bg-white px-2.5 py-1 text-[10px] font-medium text-[#116B59]">Conversational help</span></div>
         </div>
         <p className="mt-2 text-xs leading-5 text-[#5D6472]">Remember tasks, organise plans and prepare next steps. No pressure to book anything.</p>
       </div>
@@ -135,7 +163,7 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
         <input value={input} onChange={(event) => setInput(event.target.value)} maxLength={500} placeholder="Tell me what's on your mind…" disabled={loading} className="min-w-0 flex-1 rounded-xl border border-[#DCE5FF] bg-[#FBFCFF] px-3 py-3 text-sm text-[#14171F] outline-none placeholder:text-[#8A92A2] focus:border-[#2F5BEA] disabled:opacity-60" />
         <button type="submit" disabled={loading || !input.trim()} className="rounded-xl bg-[#2F5BEA] px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{loading ? "…" : "Send"}</button>
       </form>
-      <p className="px-4 pb-3 text-[10px] leading-4 text-[#7A8190]">AI-generated guidance can be wrong. HomeNext does not diagnose faults or book services. For technical or safety concerns, use the guided assessment above.</p>
+      <p className="px-4 pb-3 text-[10px] leading-4 text-[#7A8190]">Your recent chat is saved only in this browser so you can continue later. Clear chat removes this local conversation. AI guidance can be wrong; HomeNext does not diagnose faults or book services. Use the guided assessment for technical or safety concerns.</p>
     </section>
   );
 }
