@@ -129,7 +129,7 @@ const NEGATION_AFTER_REGEX =
 
 function splitIntoClauses(text: string): string[] {
   return text
-    .split(/(?:[.!?;,]+|\b(?:but|however|though|although|yet|except)\b)/i)
+    .split(/(?:[.!?;]+|\b(?:but|however|though|although|yet|except)\b)/i)
     .map((part) => part.trim())
     .filter(Boolean);
 }
@@ -141,6 +141,12 @@ function classifyClauseMatch(
 ): "detected" | "ambiguous" | "negated" {
   const before = clause.slice(0, matchIndex);
   const after = clause.slice(matchIndex + matchLength);
+
+  // A leading negator scopes across comma-separated lists ("no sparks, smoke
+  // or burning smell"). Adversative conjunctions are split into separate clauses.
+  if (/^\s*(?:(?:there\s+(?:is|are)|i\s+(?:have|see|notice)|we\s+(?:have|see|notice))\s+)?(?:no|neither|without|none|zero|nahi|nahin)\b/i.test(clause)) {
+    return "negated";
+  }
 
   if (DOUBLE_NEGATIVE_PRESENT_REGEX.test(before)) {
     return "detected";
@@ -167,7 +173,7 @@ function classifyClauseMatch(
   }
 
   // Handle "no burning smell or smoke" / "neither smoke nor sparks"
-  if (/\b(?:no|neither)\b[^.]{0,35}\b(?:or|nor)\s*$/i.test(beforeTrimmed)) {
+  if (/^\s*(?:no|neither|without)\b[^.]{0,60}(?:,|\b(?:or|nor)\b)\s*$/i.test(beforeTrimmed)) {
     return "negated";
   }
 
