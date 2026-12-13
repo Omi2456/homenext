@@ -33,7 +33,7 @@ function dateAfter(days: number): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
+export function HouseholdChatAssistant({ openTasks, onBackToMain }: { openTasks: string[]; onBackToMain: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     const saved = readSavedMessages();
     return saved.length ? saved : [
@@ -46,10 +46,27 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
   const [suggestedTask, setSuggestedTask] = useState<SuggestedTask | null>(null);
   const [reminder, setReminder] = useState("15");
   const [saved, setSaved] = useState(false);
+  const [showTaskForm, setShowTaskForm] = useState(false);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskCategory, setTaskCategory] = useState("Cleaning");
+  const [taskNote, setTaskNote] = useState("");
+  const [taskReminder, setTaskReminder] = useState("15");
 
   useEffect(() => {
     try { window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-30))); } catch { /* Chat history is optional if browser storage is unavailable. */ }
   }, [messages]);
+
+  const addTaskFromChat = () => {
+    const cleanTitle = taskTitle.trim();
+    if (!cleanTitle) return;
+    const revisitDate = taskReminder === "later" ? "" : dateAfter(Number(taskReminder));
+    const ok = saveHomeNeed({ title: cleanTitle, category: taskCategory, nextStep: taskNote.trim() || "Decide when you would like to take care of this.", revisitDate });
+    if (!ok) { setError("Could not save this task on this device. Please check browser storage settings."); return; }
+    recordLocalEvent("need_saved");
+    window.dispatchEvent(new Event("homenext:needs-updated"));
+    setMessages((current) => [...current, { role: "assistant", content: `Saved “${cleanTitle}” to My Home. You can revisit it whenever you choose.` }]);
+    setTaskTitle(""); setTaskNote(""); setTaskCategory("Cleaning"); setTaskReminder("15"); setShowTaskForm(false); setError(""); setSaved(true);
+  };
 
   const clearConversation = () => {
     const initial: ChatMessage[] = [{ role: "assistant", content: "Conversation cleared. What would you like help organising around your home?" }];
@@ -118,7 +135,7 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2F5BEA]">HomeNext assistant</p>
             <h3 id="household-chat-title" className="text-base font-semibold text-[#14171F]">Let's talk about your home</h3>
           </div>
-          <div className="ml-auto flex items-center gap-2"><button type="button" onClick={clearConversation} className="text-[10px] font-medium text-[#5D6472] underline">Clear chat</button><span className="rounded-full border border-[#BDE9D9] bg-white px-2.5 py-1 text-[10px] font-medium text-[#116B59]">Conversational help</span></div>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2"><button type="button" onClick={onBackToMain} className="rounded-full border border-[#C9D9FF] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#315CEB]">← Main page</button><button type="button" onClick={clearConversation} className="text-[10px] font-medium text-[#5D6472] underline">Clear chat</button><span className="rounded-full border border-[#BDE9D9] bg-white px-2.5 py-1 text-[10px] font-medium text-[#116B59]">Conversational help</span></div>
         </div>
         <p className="mt-2 text-xs leading-5 text-[#5D6472]">Remember tasks, organise plans and prepare next steps. No pressure to book anything.</p>
       </div>
@@ -134,9 +151,40 @@ export function HouseholdChatAssistant({ openTasks }: { openTasks: string[] }) {
         {loading && <p className="text-xs text-[#687184]">HomeNext is thinking<span className="hn-thinking-dot" /><span className="hn-thinking-dot" /><span className="hn-thinking-dot" /></p>}
       </div>
 
-      {messages.length === 1 && (
-        <div className="flex flex-wrap gap-2 border-t border-[#E7ECF8] px-4 py-3">
-          {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => void send(starter)} disabled={loading} className="rounded-full border border-[#DCE5FF] bg-[#F7F9FF] px-3 py-1.5 text-left text-xs text-[#33405A] hover:border-[#2F5BEA] disabled:opacity-50">{starter}</button>)}
+      <div className="border-t border-[#E7ECF8] bg-gradient-to-r from-[#F0F4FF] to-[#F1FBF7] px-4 py-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#53648A]">Quick ways to start</p>
+          <button id="chat-add-task" type="button" onClick={() => setShowTaskForm((value) => !value)} className="rounded-full border border-[#B9DCCF] bg-white px-3 py-2 text-xs font-bold text-[#155C48]">＋ Add a household task</button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {STARTERS.map((starter) => <button key={starter} type="button" onClick={() => void send(starter)} disabled={loading} className="rounded-full border border-[#DCE5FF] bg-white px-3 py-2 text-left text-xs text-[#33405A] hover:border-[#2F5BEA] disabled:opacity-50">{starter}</button>)}
+          <button type="button" onClick={() => void send("I want to arrange a deep cleaning. What details should I consider?")} disabled={loading} className="rounded-full border border-[#E7D8FF] bg-white px-3 py-2 text-xs text-[#6541A5]">🧹 Deep cleaning</button>
+          <button type="button" onClick={() => void send("I have a plumbing task to organise. Help me clarify what I need.")} disabled={loading} className="rounded-full border border-[#B9DCCF] bg-white px-3 py-2 text-xs text-[#155C48]">🚿 Plumbing</button>
+          <button type="button" onClick={() => void send("I want to plan an appliance or AC service. Help me think through the details.")} disabled={loading} className="rounded-full border border-[#F1D7A8] bg-white px-3 py-2 text-xs text-[#94601A]">🛠️ Appliance / AC</button>
+        </div>
+      </div>
+      {showTaskForm && (
+        <div className="mx-4 my-3 rounded-xl border border-[#B9DCCF] bg-gradient-to-br from-[#EAF8F1] to-white p-4">
+          <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-semibold text-[#155C48]">Add a household task</h4><button type="button" onClick={() => setShowTaskForm(false)} className="text-xs text-[#5D6472] underline">Close</button></div>
+          <label className="mt-3 block text-xs font-medium text-[#5D6472]">What would you like to remember?
+            <input value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} maxLength={120} placeholder="e.g. Get the kitchen chimney cleaned" className="mt-1 w-full rounded-lg border border-[#B9DCCF] bg-white px-3 py-3 text-base text-[#14171F]" />
+          </label>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-[#5D6472]">Category
+              <select value={taskCategory} onChange={(event) => setTaskCategory(event.target.value)} className="mt-1 w-full rounded-lg border border-[#B9DCCF] bg-white px-3 py-3 text-base text-[#14171F]">
+                {["Cleaning","Plumbing","Electrical","AC","Appliances","Pest control","Painting","Other"].map((value) => <option key={value}>{value}</option>)}
+              </select>
+            </label>
+            <label className="block text-xs font-medium text-[#5D6472]">Revisit reminder
+              <select value={taskReminder} onChange={(event) => setTaskReminder(event.target.value)} className="mt-1 w-full rounded-lg border border-[#B9DCCF] bg-white px-3 py-3 text-base text-[#14171F]">
+                <option value="7">In 7 days</option><option value="15">In 15 days</option><option value="30">In 30 days</option><option value="later">I'll decide later</option>
+              </select>
+            </label>
+          </div>
+          <label className="mt-3 block text-xs font-medium text-[#5D6472]">Extra detail (optional)
+            <textarea value={taskNote} onChange={(event) => setTaskNote(event.target.value)} rows={2} maxLength={240} placeholder="Anything you want to remember" className="mt-1 w-full rounded-lg border border-[#B9DCCF] bg-white px-3 py-3 text-base text-[#14171F]" />
+          </label>
+          <div className="mt-3 flex flex-wrap justify-end gap-2"><button type="button" onClick={() => setShowTaskForm(false)} className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600">Cancel</button><button type="button" onClick={addTaskFromChat} disabled={!taskTitle.trim()} className="rounded-lg bg-[#176B55] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Save to My Home</button></div>
         </div>
       )}
 
