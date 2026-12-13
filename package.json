@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "eval": "node --experimental-strip-types eval/safety-eval.mjs && tsx eval/decision-eval.ts && tsx eval/pathb-eval.ts && tsx eval/pipeline-eval.ts && tsx eval/lifecycle-clarification-eval.ts && tsx eval/home-overview-eval.ts"
+    "eval": "node --experimental-strip-types eval/safety-eval.mjs && tsx eval/decision-eval.ts && tsx eval/pathb-eval.ts && tsx eval/pipeline-eval.ts && tsx eval/lifecycle-clarification-eval.ts && tsx eval/home-overview-eval.ts && tsx eval/explanation-schema-eval.ts"
   },
   "repository": {
     "type": "git",
