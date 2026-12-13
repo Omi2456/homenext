@@ -791,11 +791,15 @@ export function DiscoveryScreen({
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE5DF] pt-3 text-xs text-[#5D6472]">
                 <span>
                   {result.explanation.source === "llm"
-                    ? "Explanation: AI-written & post-checked"
+                    ? "AI explanation · safety-checked"
+                    : result.explanation.fallbackReason === "safety_bypass"
+                    ? "Safety-first guidance · AI intentionally bypassed"
+                    : result.explanation.fallbackReason === "not_applicable"
+                    ? "Standard guidance · AI explanation not needed"
                     : "Pre-approved explanation · AI response unavailable or not verified"}
                 </span>
                 <span>
-                  Action code: {result.decision.primaryAction}
+                  Recommendation selected by HomeNext rules
                 </span>
               </div>
             </div>
