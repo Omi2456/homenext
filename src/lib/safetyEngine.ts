@@ -129,7 +129,7 @@ const NEGATION_AFTER_REGEX =
 
 function splitIntoClauses(text: string): string[] {
   return text
-    .split(/(?:[.!?;,]+|\b(?:but|however|though|although|yet|except)\b)/i)
+    .split(/(?:[.!?;]+|\b(?:but|however|though|although|yet|except)\b)/i)
     .map((part) => part.trim())
     .filter(Boolean);
 }
