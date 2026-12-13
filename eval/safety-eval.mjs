@@ -16,6 +16,8 @@ const cases = [
   ["negated smoke", "I have not seen any smoke", "clear"],
   ["negated sparks", "No sparks from the switch", "clear"],
   ["negated comma-separated safety list", "AC cooling is weaker than usual. No sparks, smoke or burning smell.", "clear"],
+  ["negated comma-separated list after there are", "There are no sparks, smoke or burning smell.", "clear"],
+  ["negated list after I have", "I have no sparks, smoke or burning smell.", "clear"],
   ["negated comma-separated list with positive after contrast", "No sparks, smoke or burning smell, but the AC still trips the breaker.", "clear"],
   ["negated gas smell", "I do not smell gas", "clear"],
   ["negated shock", "No electric shock was felt", "clear"],
