@@ -46,11 +46,6 @@ export function HouseholdContinuityHub({
   previousServiceLabel: string | null;
 }) {
   const [needs, setNeeds] = useState<HomeNeed[]>([]);
-  const [showComposer, setShowComposer] = useState(false);
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<string>("Cleaning");
-  const [nextStep, setNextStep] = useState("");
-  const [reminder, setReminder] = useState("15");
   const [message, setMessage] = useState("");
   const [fineForNow, setFineForNow] = useState(false);
 
@@ -79,29 +74,6 @@ export function HouseholdContinuityHub({
     const today = localDateAfter(0);
     return openNeeds.filter((item) => item.revisitDate && item.revisitDate <= today).length;
   }, [openNeeds]);
-
-  const addTask = () => {
-    const cleanTitle = title.trim();
-    if (!cleanTitle) return;
-    const revisitDate = reminder === "later" ? "" : localDateAfter(Number(reminder));
-    const saved = saveHomeNeed({
-      title: cleanTitle,
-      category,
-      nextStep: nextStep.trim() || "Decide when you would like to take care of this.",
-      revisitDate,
-    });
-    if (!saved) {
-      notify("Could not save this task. Please check browser storage settings.");
-      return;
-    }
-    recordLocalEvent("need_saved");
-    setTitle("");
-    setNextStep("");
-    setReminder("15");
-    setShowComposer(false);
-    notify(reminder === "later" ? "🏡 Task added to My Home. You can set an alert whenever you are ready." : `🔔 In-app revisit alert created for ${reminder} days from now.`);
-    refresh();
-  };
 
   const copyBrief = async (item: HomeNeed) => {
     const brief = [
@@ -171,10 +143,7 @@ export function HouseholdContinuityHub({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <button type="button" onClick={() => { setShowComposer(true); setFineForNow(false); }} className="hn-choice-card rounded-xl border border-[#2F5BEA] bg-gradient-to-br from-[#315CEB] to-[#2445BD] px-4 py-3 text-left text-sm font-semibold text-white shadow-sm hover:shadow-md">
-          <span className="block">＋ I have a household task</span><span className="mt-1 block text-xs font-normal text-white/80">Save something you have in mind</span>
-        </button>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={onOpenMyHome} className="hn-choice-card rounded-xl border border-[#B9DCCF] bg-gradient-to-br from-[#EAF8F1] to-[#F7FCF9] px-4 py-3 text-left text-sm font-semibold text-[#155C48] shadow-sm hover:shadow-md">
           <span className="block">🗂️ Open My Home</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">View {openNeeds.length} open · {dueCount} alerts due</span>
         </button>
@@ -182,40 +151,10 @@ export function HouseholdContinuityHub({
           <span className="block">✓ Everything is fine</span><span className="mt-1 block text-xs font-normal text-[#5D6472]">No task or service needed now</span>
         </button>
       </div>
-
       {previousServiceLabel && <HouseholdFollowThrough previousServiceLabel={previousServiceLabel} onAddTask={() => document.getElementById("chat-add-task")?.click()} />}
       <HouseholdActionPlanner onOpenMyHome={onOpenMyHome} />
-      <HouseholdChatAssistant openTasks={openNeeds.map((item) => item.title)} />
+      <HouseholdChatAssistant openTasks={openNeeds.map((item) => item.title)} onBackToMain={() => window.scrollTo({ top: 0, behavior: "smooth" })} />
 
-      {showComposer && (
-        <div className="mt-4 rounded-xl border border-[#DCE5FF] bg-[#F8FAFF] p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-[#14171F]">Add a household task</h4>
-            <button type="button" onClick={() => setShowComposer(false)} className="text-xs text-[#5D6472] underline">Cancel</button>
-          </div>
-          <label className="mt-3 block text-xs font-medium text-[#5D6472]">What would you like to remember?
-            <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} placeholder="e.g. Get the kitchen chimney cleaned" className="mt-1 w-full rounded-lg border border-[#E3E6EF] bg-white px-3 py-2.5 text-sm text-[#14171F]" />
-          </label>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-medium text-[#5D6472]">Category
-              <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 w-full rounded-lg border border-[#E3E6EF] bg-white px-3 py-2.5 text-sm text-[#14171F]">
-                {CATEGORY_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
-              </select>
-            </label>
-            <label className="block text-xs font-medium text-[#5D6472]">Remind me when I return
-              <select value={reminder} onChange={(event) => setReminder(event.target.value)} className="mt-1 w-full rounded-lg border border-[#E3E6EF] bg-white px-3 py-2.5 text-sm text-[#14171F]">
-                <option value="7">In 7 days</option><option value="15">In 15 days</option><option value="30">In 30 days</option><option value="later">I'll decide later</option>
-              </select>
-            </label>
-          </div>
-          <label className="mt-3 block text-xs font-medium text-[#5D6472]">Anything else to remember? (optional)
-            <textarea value={nextStep} onChange={(event) => setNextStep(event.target.value)} maxLength={240} rows={2} placeholder="A detail or next step you don't want to forget" className="mt-1 w-full rounded-lg border border-[#E3E6EF] bg-white px-3 py-2.5 text-sm text-[#14171F]" />
-          </label>
-          <div className="mt-3 flex justify-end">
-            <button type="button" onClick={addTask} disabled={!title.trim()} className="rounded-lg bg-[#2F5BEA] px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">Save to My Home</button>
-          </div>
-        </div>
-      )}
 
       {openNeeds.length > 0 && (
         <div className="mt-5 border-t border-[#E3E6EF] pt-4">
