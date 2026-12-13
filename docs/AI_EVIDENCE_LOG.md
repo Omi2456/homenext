@@ -42,7 +42,7 @@ The implemented architecture is intentionally a constrained AI workflow rather t
 - Safety: raw-text and extracted-fact checks, emergency bypass, ambiguous-warning confirmation, and no ordinary recommendation/Urban Company CTA during safety handling.
 - Provider exploration: conditional Urban Company homepage CTA only when decision eligibility permits; no booking or contact is performed.
 - Service brief: provider-neutral, copyable customer brief when eligible.
-- My Home: browser-local saved needs, pending/in-progress/resolved status, optional revisit date, due indicator, delete and clear-all.
+- My Home: browser-local saved needs, pending/in-progress/resolved status, optional revisit date, due indicator, transparent counts for tracked/to-do/in-progress/due items (no arbitrary health score), delete and clear-all.
 - About & Privacy: prototype and data-use limitations.
 
 ## 3A. Proactive post-service lifecycle experience (feature branch)
