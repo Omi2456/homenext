@@ -52,14 +52,14 @@ export function HouseholdActionPlanner({ onOpenMyHome }: { onOpenMyHome: () => v
   };
 
   return (
-    <section className="mt-5 rounded-2xl border border-[#DCE5FF] bg-gradient-to-br from-[#F6F8FF] to-[#F0FBF7] p-4 sm:p-5" data-testid="household-action-planner">
+    <section className="mt-5 rounded-2xl border border-[#D9C9FF] bg-gradient-to-br from-[#F4EEFF] via-[#F9F7FF] to-[#EEF7FF] p-4 sm:p-5" data-testid="household-action-planner">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#2F5BEA]">Make a gentle plan</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-[#7450C8]">Make a gentle plan</p>
           <h4 className="mt-1 text-base font-semibold text-[#14171F]">Organise my next 30 days</h4>
           <p className="mt-1 text-xs leading-5 text-[#687184]">Arrange only the tasks you've saved. You choose the timing, and empty weeks are perfectly fine.</p>
         </div>
-        <button type="button" onClick={() => setExpanded((value) => !value)} className="rounded-lg border border-[#DCE5FF] bg-white px-3 py-2 text-xs font-semibold text-[#2F5BEA]">{expanded ? "Hide planner" : "Open planner"}</button>
+        <button type="button" onClick={() => setExpanded((value) => !value)} className="rounded-lg border border-[#D9C9FF] bg-white px-3 py-2 text-xs font-semibold text-[#7450C8]">{expanded ? "Hide planner" : "Open planner"}</button>
       </div>
       {expanded && (
         <div className="mt-4 space-y-3">
@@ -87,7 +87,7 @@ export function HouseholdActionPlanner({ onOpenMyHome }: { onOpenMyHome: () => v
               <div className="grid gap-2 sm:grid-cols-4">
                 {[1,2,3,4].map((week) => {
                   const count = arranged.filter((item) => plan[item.id] === week).length;
-                  return <div key={week} className="rounded-xl border border-[#DCE5FF] bg-white p-3"><p className="text-[10px] font-semibold uppercase text-[#2F5BEA]">Week {week}</p><p className="mt-1 text-xl font-semibold text-[#14171F]">{count}</p><p className="text-[10px] text-[#687184]">{count === 1 ? "task planned" : "tasks planned"}</p></div>;
+                  return <div key={week} className="rounded-xl border border-[#D9C9FF] bg-gradient-to-br from-[#F8F3FF] to-white p-3"><p className="text-[10px] font-semibold uppercase text-[#7450C8]">Week {week}</p><p className="mt-1 text-xl font-semibold text-[#14171F]">{count}</p><p className="text-[10px] text-[#687184]">{count === 1 ? "task planned" : "tasks planned"}</p></div>;
                 })}
               </div>
               <p className="text-[10px] leading-4 text-[#7A8190]">This is a personal organiser, not a maintenance schedule or booking calendar. Your plan stays on this device.</p>
