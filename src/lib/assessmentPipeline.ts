@@ -41,12 +41,55 @@ function selectPathBCandidate(answer: string): PathBCandidate | null {
   return null;
 }
 
+function selectPathBCandidates(answer: string): PathBCandidate[] {
+  const normalized = answer.trim().toLowerCase();
+  const matches = PATH_B_CANDIDATE_CHOICES.filter((candidate) =>
+    candidate.labels.some((label) => {
+      if (label.length <= 3) {
+        return new RegExp(`\\b${label.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function selectPathBCandidate(answer: string): PathBCandidate | null {
+  const normalized = answer.trim().toLowerCase();
+  for (const candidate of PATH_B_CANDIDATE_CHOICES) {
+    if (candidate.labels.some((label) => normalized === label || normalized.includes(label))) {
+      return candidate.category;
+    }
+  }
+  return null;
+}
+")}\\b`, "i").test(normalized);
+      }
+      return normalized.includes(label);
+    })
+  ).map((candidate) => candidate.category);
+  return [...new Set(matches)].slice(0, 3);
+}
+
+function buildPathBMultiNeedQuestion(categories: PathBCandidate[]): ClarificationQuestion {
+  return {
+    id: "path_b_describe_selected_areas",
+    question: `Briefly describe what you noticed in each selected area: ${categories.join(", ")}. Include how long it has been happening if you know.`,
+    answerChips: ["No specific issue, routine check only", "A problem has started recently", "It has been happening for a while"],
+    reason: "Describe only what you have actually noticed. HomeNext will assess each selected area separately and may return fewer than three needs.",
+  };
+}
+
+function unknownFactsForCategory(category: PathBCandidate): ExtractedFacts {
+  const base = {
+    duration: "unknown" as const,
+    severity: "unknown" as const,
+    warningSigns: ["none_reported"] as ExtractedFacts["warningSigns"],
+    relevantContext: ["The customer selected this household area but did not provide enough category-specific detail to extract a symptom."],
+    missingInformation: ["specific_symptom"],
+    confidence: "low" as const,
+  };
+  return { ...base, category, symptom: "unknown" } as ExtractedFacts;
+}
+
 function buildPathBCategoryQuestion(): ClarificationQuestion {
   return {
     id: "path_b_choose_area",
-    question: "Which part of your home would you like to check?",
+    question: "Which areas would you like to check? You can list up to three, separated by commas.",
     answerChips: ["AC", "Plumbing", "Electrical", "Washing machine", "Refrigerator", "Cleaning", "Painting", "Waterproofing", "Pest control", "Chimney", "Carpentry", "Water purifier"],
-    reason: "Choose only an area you actually want to check; your previous booking does not imply a current need.",
+    reason: "Choose only areas where you have a current concern or a planned task. Your previous booking does not imply a current need.",
   };
 }
 
@@ -423,14 +466,14 @@ export async function runAssessmentPipeline(
     clarificationCount === 2 &&
     input.clarificationHistory[clarificationCount - 1].question.toLowerCase().includes("which part of your home")
   ) {
-    const category = selectPathBCandidate(input.clarificationHistory[clarificationCount - 1].answer);
-    if (category) {
-      const facts = factsForPathBCandidate(category);
+    const categories = selectPathBCandidates(input.clarificationHistory[clarificationCount - 1].answer);
+    if (categories.length > 0) {
+      const facts = factsForPathBCandidate(categories[0]);
       const safety = evaluateSafety({ description: input.description, clarificationHistory: input.clarificationHistory, facts });
       const decision = evaluateDecision({ facts, safety, anchorContext: input.anchorContext, clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS });
       return {
         facts,
-        clarification: { question: buildPathBConcernQuestion(category), questionCount: clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
+        clarification: { question: buildPathBMultiNeedQuestion(categories), questionCount: clarificationCount, maxQuestions: MAX_CLARIFICATION_QUESTIONS, isComplete: false },
         safety,
         decision,
         explanation: null,
@@ -489,6 +532,103 @@ export async function runAssessmentPipeline(
   const pathBCandidate = input.entryPath === "not_sure"
     ? input.clarificationHistory.map((turn) => selectPathBCandidate(turn.answer)).find((value) => value !== null) ?? null
     : null;
+
+  // Path B can assess up to three customer-selected areas independently.
+  // The LLM extracts facts per area; the deterministic engine selects every action.
+  if (
+    input.entryPath === "not_sure" &&
+    input.description.trim().length === 0 &&
+    clarificationCount === 3 &&
+    input.clarificationHistory[1]?.question.toLowerCase().includes("which areas would you like to check") &&
+    input.clarificationHistory[2]?.question.toLowerCase().includes("briefly describe what you noticed") &&
+    rawSafety.status === "clear"
+  ) {
+    const categories = selectPathBCandidates(input.clarificationHistory[1].answer);
+    if (categories.length > 0) {
+      const customerConcern = input.clarificationHistory[2].answer;
+      const needs: Array<{ facts: ExtractedFacts; decision: ReturnType<typeof evaluateDecision>; explanation: Awaited<ReturnType<typeof generateExplanation>> | null }> = [];
+      let attempts = 0;
+
+      for (const category of categories) {
+        const extractionInput: ExtractRequestInput = {
+          ...input,
+          entryPath: "attention",
+          description: `Customer-selected ${category} concern: ${customerConcern}`,
+          clarificationHistory: [],
+        };
+        const extracted = await extractWithGroq(extractionInput);
+        attempts += extracted.meta.attemptCount;
+        const facts = extracted.facts.category === category
+          ? extracted.facts
+          : unknownFactsForCategory(category);
+        const safety = evaluateSafety({
+          description: customerConcern,
+          clarificationHistory: input.clarificationHistory,
+          facts,
+        });
+
+        if (safety.status !== "clear") {
+          const decision = evaluateDecision({
+            facts,
+            safety,
+            anchorContext: input.anchorContext,
+            clarificationCount: MAX_CLARIFICATION_QUESTIONS,
+            maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+          });
+          return {
+            facts,
+            clarification: {
+              question: safety.status === "ambiguous" ? safety.confirmationQuestion : null,
+              questionCount: clarificationCount,
+              maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+              isComplete: safety.status !== "ambiguous" || safety.confirmationQuestion === null,
+            },
+            safety,
+            decision,
+            explanation: safety.status === "emergency"
+              ? buildApprovedTemplateExplanation({ facts, decision, safety, fallbackReason: "safety_bypass" })
+              : null,
+            meta: { model: "path_b_multi_need_safety_stop", attemptCount: attempts },
+          };
+        }
+
+        const decision = evaluateDecision({
+          facts,
+          safety,
+          anchorContext: input.anchorContext,
+          clarificationCount: MAX_CLARIFICATION_QUESTIONS,
+          maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+        });
+        const explanation = await generateExplanation({ facts, decision, safety });
+        needs.push({ facts, decision, explanation });
+      }
+
+      const priority: Record<string, number> = {
+        emergency: 0,
+        professional_soon: 1,
+        plan_ahead: 2,
+        monitor: 3,
+        no_action: 4,
+        undetermined: 5,
+      };
+      needs.sort((a, b) => priority[a.decision.urgency] - priority[b.decision.urgency]);
+      const primary = needs[0];
+      return {
+        facts: primary.facts,
+        pathBNeeds: needs,
+        clarification: {
+          question: null,
+          questionCount: clarificationCount,
+          maxQuestions: MAX_CLARIFICATION_QUESTIONS,
+          isComplete: true,
+        },
+        safety: evaluateSafety({ description: customerConcern, clarificationHistory: input.clarificationHistory }),
+        decision: primary.decision,
+        explanation: primary.explanation,
+        meta: { model: "path_b_multi_need_groq", attemptCount: attempts },
+      };
+    }
+  }
 
   // 2. LLM structured fact extraction + Zod validation/normalization
   const extraction = await extractWithGroq(input);
