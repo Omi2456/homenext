@@ -167,7 +167,6 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
           </div>
         ) : (
           <div className="mt-5 space-y-3">
-            {toast && <div role="status" aria-live="polite" className="hn-toast-pop sticky top-0 z-10 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59] shadow-md">{toast}</div>}
             {dueCount > 0 && <p className="rounded-xl border border-[#E6C98C] bg-[#FFF8E8] px-3 py-2 text-sm text-[#72521A]">{dueCount} item{dueCount === 1 ? "" : "s"} due for a revisit</p>}
             {items.map((item) => (
               <article key={item.id} className={`rounded-2xl border bg-white p-4 transition-all duration-500 ${highlightId === item.id ? "hn-task-added border-[#0E8F7E] shadow-[0_0_0_3px_rgba(14,143,126,0.14)]" : "border-slate-200"}`}>
@@ -198,6 +197,7 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
           </div>
         )}
         {toast && ready && items.length === 0 && <div role="status" aria-live="polite" className="hn-toast-pop mt-4 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59]">{toast}</div>}
+        {toast && <div role="status" aria-live="polite" className="hn-toast-pop mt-4 rounded-xl border border-[#BDE9D9] bg-[#EAF8F3] px-4 py-3 text-sm font-semibold text-[#116B59] shadow-md">{toast}</div>}
         <p className="mt-5 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-500">My Home is optional and device-local. It does not create reminders, contact a provider, or book a service. Clearing browser data may remove this list.</p>
       </section>
     </div>
