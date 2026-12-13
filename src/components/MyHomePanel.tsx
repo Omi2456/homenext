@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { NinetyDayJourney } from "@/components/NinetyDayJourney";
 
 export type HomeNeedStatus = "pending" | "in_progress" | "resolved";
 
@@ -96,6 +97,8 @@ export function MyHomePanel({ open, onClose }: { open: boolean; onClose: () => v
           </div>
           <button type="button" onClick={onClose} className="rounded-lg border border-[#DCE5DF] bg-white px-3 py-2 text-sm">Close</button>
         </div>
+
+        <NinetyDayJourney />
 
         {ready && items.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-[#B9C0B5] bg-white p-8 text-center">
