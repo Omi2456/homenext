@@ -179,7 +179,7 @@ export function HouseholdContinuityHub({
         </button>
       </div>
 
-      <HouseholdFollowThrough previousServiceLabel={previousServiceLabel} onAddTask={() => { setShowComposer(true); setFineForNow(false); }} />
+      {previousServiceLabel && <HouseholdFollowThrough previousServiceLabel={previousServiceLabel} onAddTask={() => { setShowComposer(true); setFineForNow(false); }} />}
       <HouseholdActionPlanner onOpenMyHome={onOpenMyHome} />
       <HouseholdChatAssistant openTasks={openNeeds.map((item) => item.title)} />
 
